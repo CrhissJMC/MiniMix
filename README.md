@@ -6,7 +6,7 @@
 Mezclador de audio ligero para Windows (WPF + NAudio), inspirado en Voicemeeter Potato pero reducido a lo que hace falta en el día a día:
 **mezclador por aplicación** y 3 salidas físicas (A1–A3):
 
-- **MixSalidas**: un dispositivo de reproducción virtual que se pone como salida predeterminada de Windows. Cada app que suena en él se captura por separado y va a A1/A2/A3 según sus botones, así puede sonar en varios dispositivos a la vez. Se usa uno de los VAIO de Voicemeeter ya instalados, renombrado a "MixSalidas" (Panel de sonido › dispositivo › Propiedades › nombre). Se ha medido que su captura funciona sin Voicemeeter abierto.
+- **MixSalidas**: un dispositivo de reproducción virtual que se pone como salida predeterminada de Windows. Cada app que suena en él se captura por separado y va a A1/A2/A3 según sus botones, así puede sonar en varios dispositivos a la vez. Hace falta un altavoz virtual; ya no se usa Voicemeeter: `tools/mixsalidas.ps1` activa el de AudioRelay (firmado por Microsoft) y lo llama "MixSalidas". Medido con un tono de 1 kHz: misma captura y misma curva de volumen que con el de Voicemeeter.
 - **Volumen de Windows ↔ fader de MixSalidas**: enlazados en ambos sentidos. Ese volumen no se aplica a lo capturado (medido: igual al 100 % que al 25 %), así que el mixer lo aplica a las apps capturadas. El volumen y el mute por app de Windows sí afectan a la captura (medido), por eso los faders de las apps funcionan también para lo ruteado.
 - **A1–A3**: salidas físicas, cada una en su dispositivo. Por defecto su 100 % equivale a 0 dB (el audio sale tal cual); el tope se ajusta en Configuración.
 
@@ -161,7 +161,7 @@ Cambiar el volumen de una app es fácil. **Enviarla a varias salidas** no lo es,
 
 Al activar A1..A3 en una app se crea un `InputChannel` con esa fuente; al desactivarlos todos, se destruye.
 
-**Importante: audio duplicado.** La captura no "roba" el audio: la app sigue sonando en su dispositivo original. Para que sólo suene a través del mezclador, en *Configuración → Sistema → Sonido → Mezclador de volumen* asigna a esa app una salida que no escuches (p. ej. "CABLE Input" de VB-Cable o una salida sin usar). La captura por proceso es independiente del endpoint, así que Mini-Mixer la seguirá recibiendo. Esto se puede automatizar con la interfaz no documentada `IAudioPolicyConfigFactory::SetPersistedDefaultAudioEndpoint` (la que usan EarTrumpet y SoundSwitch). Su GUID cambia según la build de Windows, por eso queda fuera de esta base.
+**Importante: audio duplicado.** La captura no "roba" el audio: la app sigue sonando en su dispositivo original. Para que sólo suene a través del mezclador, en *Configuración → Sistema → Sonido → Mezclador de volumen* asigna a esa app una salida que no escuches (p. ej. MixSalidas). La captura por proceso es independiente del endpoint, así que Mini-Mixer la seguirá recibiendo. Esto se puede automatizar con la interfaz no documentada `IAudioPolicyConfigFactory::SetPersistedDefaultAudioEndpoint` (la que usan EarTrumpet y SoundSwitch). Su GUID cambia según la build de Windows, por eso queda fuera de esta base.
 
 > Pendiente de comprobar en tu máquina: si silenciar la sesión de la app en Windows también silencia lo capturado por loopback de proceso. Con el enfoque de "salida muda" descrito arriba no hace falta silenciarla.
 

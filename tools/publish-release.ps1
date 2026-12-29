@@ -46,7 +46,7 @@ $body = @"
 - **MiniMixer.exe**: versión portable, un solo archivo; se abre sin instalar.
 - **Mini-Mixer.apk**: app para Android 8 o posterior. También se instala con el QR de la pestaña **Celular**.
 
-No hace falta instalar .NET (va incluido). Requisitos: Windows 10 2004 o posterior (x64), [Voicemeeter Potato](https://vb-audio.com/Voicemeeter/potato.htm) para la salida virtual **MixSalidas** (no hace falta abrir Voicemeeter).
+No hace falta instalar .NET (va incluido). Requisitos: Windows 10 2004 o posterior (x64), el altavoz virtual de [AudioRelay](https://audiorelay.net) para la salida **MixSalidas** (no hace falta abrirlo).
 
 Si Windows muestra "Windows protegió su PC": **Más información › Ejecutar de todas formas** (el instalador no tiene firma digital de pago).
 "@

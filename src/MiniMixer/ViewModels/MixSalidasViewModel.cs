@@ -34,7 +34,7 @@ public sealed class MixSalidasViewModel : StripViewModelBase, IDisposable
 
         Gain = 100;
         // Orden: lo guardado › un dispositivo llamado "MixSalidas" › la salida predeterminada de Windows
-        // si es un dispositivo virtual de Voicemeeter (es la que se usa como MixSalidas) › ninguno.
+        // si es un dispositivo virtual › ninguno.
         if (AppSettings.Current.TryGetDevice(SettingsSlot, devices, out var saved))
         {
             SelectedDevice = saved;
@@ -46,7 +46,7 @@ public sealed class MixSalidasViewModel : StripViewModelBase, IDisposable
             {
                 string? def = DeviceCatalog.DefaultId(DataFlow.Render);
                 var defOption = devices.FirstOrDefault(d => d.DeviceId != null && d.DeviceId == def);
-                if (defOption != null && defOption.Label.Contains("Voicemeeter", StringComparison.OrdinalIgnoreCase))
+                if (defOption != null && DeviceCatalog.IsVirtual(defOption.Label))
                     autoId = def;
             }
             SelectedDevice = devices.FirstOrDefault(d => autoId != null && d.DeviceId == autoId) ?? devices.FirstOrDefault();
@@ -167,7 +167,7 @@ public sealed class MixSalidasViewModel : StripViewModelBase, IDisposable
     {
         IsWindowsDefault = DeviceId != null && DeviceCatalog.DefaultId(DataFlow.Render) == DeviceId;
         Hint = DeviceId == null
-            ? "Elige el dispositivo virtual que hace de MixSalidas (renombra uno de Voicemeeter a «MixSalidas» para que se detecte solo)."
+            ? "Elige el dispositivo virtual que hace de MixSalidas (si se llama «MixSalidas» se detecta solo)."
             : IsWindowsDefault
                 ? "✓ Es la salida predeterminada de Windows: todas las apps pasan por aquí."
                 : "⚠ Ponlo como salida predeterminada de Windows (Configuración › Sonido) para que las apps pasen por aquí.";

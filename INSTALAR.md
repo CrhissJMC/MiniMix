@@ -22,17 +22,24 @@ Mini-Mixer usa un dispositivo de audio virtual que hay que instalar aparte (es g
 
 | Para qué | Programa | Descarga |
 |---|---|---|
-| **MixSalidas**: la salida de Windows por la que pasan todas las apps | **Voicemeeter Potato** (aporta "Voicemeeter In 1…5") | https://vb-audio.com/Voicemeeter/potato.htm |
+| **MixSalidas**: la salida de Windows por la que pasan todas las apps | **AudioRelay** (solo se usa su altavoz virtual, firmado por Microsoft) | https://audiorelay.net |
 
-- Instálalo y **reinicia el PC**.
-- **No hace falta abrir Voicemeeter**: solo se usa su dispositivo. Mini-Mixer lo sustituye.
+- Al instalarlo, deja marcada la opción de **dispositivos de audio virtuales**.
+- **No hace falta abrir AudioRelay**, ni que arranque con Windows.
+- Sirve igual cualquier otro dispositivo de reproducción virtual que no suene por sí mismo.
 
 ## 3. Configurar Windows (una sola vez)
 
-Abre el panel de sonido clásico: tecla **Windows + R**, escribe `mmsys.cpl` y pulsa Enter.
+Lo más rápido es el script [`tools/mixsalidas.ps1`](tools/mixsalidas.ps1): crea el altavoz virtual si falta, lo llama `MixSalidas`, copia tu volumen actual y lo pone como salida de Windows (pide permiso de administrador). Con `-Quitar` se deshace.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\mixsalidas.ps1
+```
+
+A mano: tecla **Windows + R**, escribe `mmsys.cpl` y pulsa Enter.
 
 **Pestaña Reproducción**
-1. Doble clic en **Voicemeeter In 5** › pestaña General › cambia el nombre a **`MixSalidas`** › Aceptar.
+1. Doble clic en el altavoz virtual (**Virtual Speakers for AudioRelay**) › pestaña General › cambia el nombre a **`MixSalidas`** › Aceptar.
 2. Selecciona **MixSalidas** › **Establecer como predeterminado**.
 
 **Pestaña Grabación**

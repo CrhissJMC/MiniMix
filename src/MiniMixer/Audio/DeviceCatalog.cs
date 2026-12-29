@@ -41,6 +41,7 @@ public static class DeviceCatalog
         label.Contains("Voicemeeter", StringComparison.OrdinalIgnoreCase) ||
         label.Contains("VB-Audio", StringComparison.OrdinalIgnoreCase) ||
         label.Contains("CABLE", StringComparison.OrdinalIgnoreCase) ||
+        label.Contains("Virtual", StringComparison.OrdinalIgnoreCase) ||
         label.Contains("MixSalidas", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Salida física para A1: la predeterminada de Windows salvo que sea virtual (p.ej. MixSalidas).</summary>
