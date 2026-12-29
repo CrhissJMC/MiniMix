@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using MiniMixer.Theming;
 
 namespace MiniMixer.Controls;
 
@@ -43,16 +44,7 @@ public sealed class Knob : FrameworkElement
     public string Label { get => (string)GetValue(LabelProperty); set => SetValue(LabelProperty, value); }
     public string ValueFormat { get => (string)GetValue(ValueFormatProperty); set => SetValue(ValueFormatProperty, value); }
 
-    private static readonly Brush Face = Freeze(new SolidColorBrush(Color.FromRgb(0x2B, 0x3A, 0x42)));
-    private static readonly Pen Ring = Freeze(new Pen(new SolidColorBrush(Color.FromRgb(0x8F, 0xA3, 0xAE)), 1.5));
-    private static readonly Pen Arc = Freeze(new Pen(new SolidColorBrush(Color.FromRgb(0x79, 0xDB, 0xA6)), 2.5)
-        { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round });
-    private static readonly Brush Dot = Freeze(new SolidColorBrush(Color.FromRgb(0xDD, 0xE7, 0xEC)));
-    private static readonly Brush TextBrush = Freeze(new SolidColorBrush(Color.FromRgb(0xC9, 0xD6, 0xDE)));
-    private static readonly Brush LabelBrush = Freeze(new SolidColorBrush(Color.FromRgb(0x7E, 0x92, 0x9F)));
     private static readonly Typeface Font = new("Segoe UI");
-
-    private static T Freeze<T>(T f) where T : Freezable { f.Freeze(); return f; }
 
     private double _dragStartY, _dragStartValue;
 
@@ -62,6 +54,7 @@ public sealed class Knob : FrameworkElement
         Height = 58;
         Cursor = Cursors.SizeNS;
         ToolTip = null;
+        ThemeManager.Track(this);
     }
 
     private static object CoerceValue(DependencyObject d, object value)
@@ -115,6 +108,7 @@ public sealed class Knob : FrameworkElement
     protected override void OnRender(DrawingContext dc)
     {
         double w = ActualWidth, h = ActualHeight;
+        var p = ThemeManager.Palette;
         dc.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, w, h)); // área de hit-test
 
         double size = Math.Min(w, h - 14);
@@ -122,7 +116,7 @@ public sealed class Knob : FrameworkElement
         double r = size / 2 - 3;
         if (r <= 2) return;
 
-        dc.DrawEllipse(Face, Ring, c, r, r);
+        dc.DrawEllipse(p.KnobFace, p.KnobRing, c, r, r);
 
         // Arco de valor: bipolar (desde 0) si el rango cruza el cero, si no desde el mínimo
         double t = (Value - Minimum) / Range;
@@ -131,17 +125,17 @@ public sealed class Knob : FrameworkElement
         DrawArc(dc, c, r + 0.5, aStart, aValue);
 
         var dot = PointAt(c, r - 6, aValue);
-        dc.DrawEllipse(Dot, null, dot, 2.2, 2.2);
+        dc.DrawEllipse(p.Text, null, dot, 2.2, 2.2);
 
         double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
         var valueText = new FormattedText(Value.ToString(ValueFormat, CultureInfo.InvariantCulture),
-            CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Font, 9, TextBrush, dpi);
+            CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Font, 9, p.Text, dpi);
         dc.DrawText(valueText, new Point(c.X - valueText.Width / 2, c.Y + r * 0.15));
 
         if (!string.IsNullOrEmpty(Label))
         {
             var label = new FormattedText(Label, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
-                Font, 10, LabelBrush, dpi);
+                Font, 10, p.DimText, dpi);
             dc.DrawText(label, new Point(w / 2 - label.Width / 2, h - label.Height));
         }
     }
@@ -165,6 +159,6 @@ public sealed class Knob : FrameworkElement
                 true, false);
         }
         geo.Freeze();
-        dc.DrawGeometry(null, Arc, geo);
+        dc.DrawGeometry(null, ThemeManager.Palette.KnobArc, geo);
     }
 }

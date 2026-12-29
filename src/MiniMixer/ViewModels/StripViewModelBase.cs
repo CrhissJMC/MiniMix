@@ -3,7 +3,7 @@ using System.Collections.ObjectModel;
 namespace MiniMixer.ViewModels;
 
 /// <summary>
-/// Propiedades comunes a toda tira con fader (entradas, apps y buses).
+/// Propiedades comunes a toda tira con fader (MixSalidas, apps y buses).
 /// Todos los faders trabajan en % (0..100). Cada tira define qué nivel en dB es su 100 %.
 /// </summary>
 public abstract class StripViewModelBase : ObservableObject
@@ -11,7 +11,7 @@ public abstract class StripViewModelBase : ObservableObject
     private string _title = "";
     private string _status = "";
     private double _gain;
-    private bool _isMuted, _isSolo;
+    private bool _isMuted;
     private double _levelL, _levelR;
 
     public string Title { get => _title; protected set => SetProperty(ref _title, value); }
@@ -34,7 +34,6 @@ public abstract class StripViewModelBase : ObservableObject
     public double FaderMin => 0;
     public double FaderMax => 100;
     public double FaderDefault => 100;
-    public virtual bool ShowSolo => true;
 
     /// <summary>Nivel en dB que corresponde al 100 % del fader.</summary>
     protected virtual double MaxDb => 0;
@@ -49,12 +48,6 @@ public abstract class StripViewModelBase : ObservableObject
     {
         get => _isMuted;
         set { if (SetProperty(ref _isMuted, value)) OnMuteChanged(value); }
-    }
-
-    public bool IsSolo
-    {
-        get => _isSolo;
-        set { if (SetProperty(ref _isSolo, value)) OnSoloChanged(value); }
     }
 
     public ObservableCollection<RouteViewModel> Routes { get; } = new();
@@ -74,5 +67,4 @@ public abstract class StripViewModelBase : ObservableObject
 
     protected virtual void OnGainChanged(double value) { }
     protected virtual void OnMuteChanged(bool value) { }
-    protected virtual void OnSoloChanged(bool value) { }
 }

@@ -35,7 +35,7 @@ public sealed class OutputBus : IDisposable
     public float GainDb { get; set; }
     public bool Mute { get; set; }
 
-    /// <summary>EQ + filtros del bus (mismo procesado que las entradas, aplicado a la mezcla final).</summary>
+    /// <summary>EQ + filtros del bus (aplicado a la mezcla final).</summary>
     public Dsp.Equalizer Eq { get; } = new();
 
     /// <summary>-1 = izquierda, 0 = centro, +1 = derecha.</summary>

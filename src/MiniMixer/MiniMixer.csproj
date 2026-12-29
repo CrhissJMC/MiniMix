@@ -7,7 +7,7 @@
     <!-- Sólo para NotifyIcon (icono de la bandeja). Se quitan sus usings globales para no chocar con WPF. -->
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationIcon>app.ico</ApplicationIcon>
-    <Version>1.0.1</Version>
+    <Version>1.1.0</Version>
     <Product>Mini-Mixer</Product>
     <AssemblyTitle>Mini-Mixer</AssemblyTitle>
     <Company>CrhissJMC</Company>
@@ -32,6 +32,9 @@
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
     <Resource Include="app.ico" />
+    <!-- App de Android, si se ha compilado (tools\build-android.ps1): el PC la ofrece para instalarla con un QR -->
+    <EmbeddedResource Include="Remote\MiniMixer.apk" LogicalName="MiniMixer.Remote.MiniMixer.apk" Condition="Exists('Remote\MiniMixer.apk')" />
+    <EmbeddedResource Include="Remote\page.html" LogicalName="MiniMixer.Remote.page.html" />
   </ItemGroup>
 
 </Project>

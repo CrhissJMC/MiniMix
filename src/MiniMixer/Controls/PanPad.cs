@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using MiniMixer.Theming;
 
 namespace MiniMixer.Controls;
 
@@ -38,17 +39,13 @@ public sealed class PanPad : FrameworkElement
 
     private const double Inset = 9;
 
-    private static readonly Brush Bg = Freeze(new SolidColorBrush(Color.FromRgb(0x1A, 0x23, 0x29)));
-    private static readonly Pen BorderPen = Freeze(new Pen(new SolidColorBrush(Color.FromRgb(0x3A, 0x4C, 0x57)), 1));
-    private static readonly Pen GridPen = Freeze(new Pen(new SolidColorBrush(Color.FromRgb(0x2C, 0x3A, 0x43)), 1));
-    private static readonly Brush Handle = Freeze(new SolidColorBrush(Color.FromRgb(0x9F, 0xB7, 0xC5)));
-    private static readonly Pen HandlePen = Freeze(new Pen(new SolidColorBrush(Color.FromRgb(0x79, 0xDB, 0xA6)), 1.5));
-    private static readonly Brush LabelBrush = Freeze(new SolidColorBrush(Color.FromRgb(0x7E, 0x92, 0x9F)));
     private static readonly Typeface Font = new("Segoe UI");
 
-    private static T Freeze<T>(T f) where T : Freezable { f.Freeze(); return f; }
-
-    public PanPad() => Cursor = Cursors.Hand;
+    public PanPad()
+    {
+        Cursor = Cursors.Hand;
+        ThemeManager.Track(this);
+    }
 
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
     {
@@ -89,9 +86,10 @@ public sealed class PanPad : FrameworkElement
         double w = ActualWidth, h = ActualHeight;
         if (w <= 0 || h <= 0) return;
 
-        dc.DrawRoundedRectangle(Bg, BorderPen, new Rect(0.5, 0.5, w - 1, h - 1), 4, 4);
-        dc.DrawLine(GridPen, new Point(w / 2, Inset), new Point(w / 2, h - Inset));
-        dc.DrawLine(GridPen, new Point(Inset, h / 2), new Point(w - Inset, h / 2));
+        var p = ThemeManager.Palette;
+        dc.DrawRoundedRectangle(p.Inset, p.BorderPen, new Rect(0.5, 0.5, w - 1, h - 1), 4, 4);
+        dc.DrawLine(p.GridPen, new Point(w / 2, Inset), new Point(w / 2, h - Inset));
+        dc.DrawLine(p.GridPen, new Point(Inset, h / 2), new Point(w - Inset, h / 2));
 
         double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
         DrawLabel(dc, TopLabel, dpi, (tw, th) => new Point(w / 2 - tw / 2, 2));
@@ -101,13 +99,13 @@ public sealed class PanPad : FrameworkElement
 
         double hx = Inset + (X + 1) / 2 * (w - 2 * Inset);
         double hy = Inset + (1 - (Y + 1) / 2) * (h - 2 * Inset);
-        dc.DrawRoundedRectangle(Handle, HandlePen, new Rect(hx - 7, hy - 7, 14, 14), 2, 2);
+        dc.DrawRoundedRectangle(p.Header, p.AccentPen, new Rect(hx - 7, hy - 7, 14, 14), 2, 2);
     }
 
     private void DrawLabel(DrawingContext dc, string text, double dpi, Func<double, double, Point> position)
     {
         if (string.IsNullOrEmpty(text)) return;
-        var ft = new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Font, 9, LabelBrush, dpi);
+        var ft = new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Font, 9, ThemeManager.Palette.DimText, dpi);
         dc.DrawText(ft, position(ft.Width, ft.Height));
     }
 }

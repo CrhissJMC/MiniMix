@@ -7,8 +7,7 @@ namespace MiniMixer.Audio;
 ///
 ///   [Fuentes] ──► InputChannel (DSP) ──┬──► A1 ──► WasapiOut (altavoces)
 ///                                      ├──► A2 ──► WasapiOut (auriculares)
-///                                      ├──► A3 ──► WasapiOut (...)
-///                                      └──► B1 ──► WasapiOut ("CABLE Input" → micrófono virtual MixMic)
+///                                      └──► A3 ──► WasapiOut (...)
 /// </summary>
 public sealed class AudioEngine : IDisposable
 {
@@ -26,23 +25,18 @@ public sealed class AudioEngine : IDisposable
         MixFormat = WaveFormat.CreateIeeeFloatWaveFormat(sampleRate, 2);
     }
 
-    /// <summary>Bus físico principal (A1) y bus del micrófono virtual (B1).</summary>
+    /// <summary>Bus principal (A1).</summary>
     public const int OutBus = 0;
-    public const int MicBus = 3;
 
     private readonly List<InputChannel> _channels = new();
-    private volatile bool _soloActive;
 
     public AudioEngine(params string[] busNames)
     {
-        if (busNames.Length == 0) busNames = new[] { "A1", "A2", "A3", "B1" };
+        if (busNames.Length == 0) busNames = new[] { "A1", "A2", "A3" };
         Buses = busNames.Select(n => new OutputBus(n)).ToList();
     }
 
     public IReadOnlyList<OutputBus> Buses { get; }
-
-    /// <summary>true si algún canal tiene Solo activo (los demás se silencian).</summary>
-    public bool SoloActive => _soloActive;
 
     public InputChannel CreateChannel(string name)
     {
@@ -55,12 +49,6 @@ public sealed class AudioEngine : IDisposable
     {
         lock (_channels) _channels.Remove(channel);
         channel.Dispose();
-        UpdateSolo();
-    }
-
-    public void UpdateSolo()
-    {
-        lock (_channels) _soloActive = _channels.Any(c => c.Processor.Solo);
     }
 
     public void Dispose()

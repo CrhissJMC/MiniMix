@@ -26,7 +26,6 @@ public sealed class ChannelProcessor
     // Parámetros (escritos por la UI, leídos una vez por bloque por el hilo de audio)
     public float GainDb { get; set; }
     public bool Mute { get; set; }
-    public bool Solo { get; set; }
     /// <summary>-1 = izquierda, 0 = centro, +1 = derecha.</summary>
     public float Pan { get; set; }
     /// <summary>Knobs 0..10 al estilo Voicemeeter. 0 = desactivado.</summary>
@@ -47,7 +46,7 @@ public sealed class ChannelProcessor
     private float Coef(float seconds) => MathF.Exp(-1f / (seconds * Fs));
     public static float DbToLin(float db) => db <= -59.9f ? 0f : MathF.Pow(10f, db / 20f);
 
-    public void Process(float[] buf, int samples, bool soloActive)
+    public void Process(float[] buf, int samples)
     {
         int frames = samples / 2;
 
@@ -59,7 +58,7 @@ public sealed class ChannelProcessor
         if (comp > 0.01f) ApplyCompressor(buf, frames, comp);
 
         // Ganancia + paneo (ley de balance: el centro no atenúa)
-        float target = Mute || (soloActive && !Solo) ? 0f : DbToLin(GainDb);
+        float target = Mute ? 0f : DbToLin(GainDb);
         float pan = Math.Clamp(Pan, -1f, 1f);
         float pl = pan <= 0 ? 1f : 1f - pan;
         float pr = pan >= 0 ? 1f : 1f + pan;

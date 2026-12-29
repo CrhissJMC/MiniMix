@@ -3,13 +3,13 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:c="clr-namespace:MiniMixer.Controls"
         Title="Mini-Mixer" Icon="app.ico" Width="1480" Height="820" MinWidth="460" MinHeight="380"
-        Background="{StaticResource WindowBrush}" Foreground="{StaticResource TextBrush}"
+        Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource TextBrush}"
         FontFamily="Segoe UI" FontSize="11" UseLayoutRounding="True">
 
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
 
-        <!-- ============ Bloque vertical: medidor + fader % + OUT/MIC + solo + mute ============ -->
+        <!-- ============ Bloque vertical: medidor + fader % + mute ============ -->
         <DataTemplate x:Key="FaderBlock">
             <Grid Height="250" HorizontalAlignment="Center" Margin="0,6,0,0">
                 <Grid.ColumnDefinitions>
@@ -26,17 +26,6 @@
                         c:FaderBehavior.ResetValue="{Binding FaderDefault}" />
 
                 <StackPanel Grid.Column="2" VerticalAlignment="Bottom" Margin="4,0,0,0">
-                    <ItemsControl ItemsSource="{Binding Routes}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <ToggleButton Style="{StaticResource RouteToggle}"
-                                              Content="{Binding Label}" IsChecked="{Binding IsOn}" />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <ToggleButton Style="{StaticResource SoloToggle}" Content="solo" Margin="0,8,0,1"
-                                  IsChecked="{Binding IsSolo}"
-                                  Visibility="{Binding ShowSolo, Converter={StaticResource BoolToVis}}" />
                     <ToggleButton Style="{StaticResource MuteToggle}" Content="Mute" Margin="0,1,0,0"
                                   IsChecked="{Binding IsMuted}" />
                 </StackPanel>
@@ -58,72 +47,13 @@
             </Grid>
         </DataTemplate>
 
-        <!-- ============ Entrada virtual (vertical, referencia imagen 2) ============ -->
-        <DataTemplate x:Key="VirtualInputTemplate">
-            <Border Style="{StaticResource StripBorder}" Width="168">
-                <StackPanel>
-                    <TextBlock Text="{Binding Title}" Style="{StaticResource StripTitle}" HorizontalAlignment="Center" />
-                    <ComboBox ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" Margin="0,4,0,0" />
-                    <TextBlock Text="{Binding Status}" Style="{StaticResource StatusText}" />
-
-                    <TextBlock Text="EQUALIZER" Style="{StaticResource SectionLabel}" />
-                    <UniformGrid Columns="3">
-                        <c:Knob Label="Bass" Minimum="-12" Maximum="12" Value="{Binding EqLow}" />
-                        <c:Knob Label="Mid" Minimum="-12" Maximum="12" Value="{Binding EqMid}" />
-                        <c:Knob Label="Treble" Minimum="-12" Maximum="12" Value="{Binding EqHigh}" />
-                    </UniformGrid>
-                    <UniformGrid Columns="2" Margin="0,2,0,0">
-                        <c:Knob Label="HPF Hz" Minimum="20" Maximum="500" DefaultValue="20" ValueFormat="0"
-                                Value="{Binding HighPass}" />
-                        <c:Knob Label="LPF kHz" Minimum="2" Maximum="20" DefaultValue="20" ValueFormat="0.#"
-                                Value="{Binding LowPass}" />
-                    </UniformGrid>
-
-                    <c:PanPad Height="80" Margin="0,6,0,0" X="{Binding PanX}" Y="{Binding PadY}"
-                              LeftLabel="L" RightLabel="R" TopLabel="brillo +" BottomLabel="brillo −" />
-
-                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource FaderBlock}" />
-                </StackPanel>
-            </Border>
-        </DataTemplate>
-
-        <!-- ============ Fila de salida (SALIDA / MIC VIRTUAL) ============ -->
-        <DataTemplate x:Key="BusRowTemplate">
-            <Border Style="{StaticResource StripBorder}">
-                <StackPanel>
-                    <DockPanel>
-                        <TextBlock DockPanel.Dock="Left" Text="{Binding Title}" Width="92" VerticalAlignment="Center"
-                                   FontWeight="Bold" FontSize="12" Foreground="{StaticResource AccentBrush}" />
-                        <ComboBox ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}"
-                                  ToolTip="{Binding SelectedDevice}" />
-                    </DockPanel>
-                    <Grid Margin="0,6,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="44" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource HFaderBlock}" />
-                        <TextBlock Grid.Column="1" Text="{Binding GainText}" FontWeight="Bold"
-                                   TextAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0" />
-                        <ToggleButton Grid.Column="2" Style="{StaticResource MuteToggle}" Content="Mute"
-                                      IsChecked="{Binding IsMuted}" />
-                    </Grid>
-                    <TextBlock Text="{Binding Hint}" Foreground="{StaticResource DimTextBrush}" FontSize="10"
-                               TextWrapping="Wrap" Margin="0,3,0,0"
-                               Visibility="{Binding HasHint, Converter={StaticResource BoolToVis}}" />
-                    <TextBlock Text="{Binding Status}" Style="{StaticResource StatusText}" />
-                </StackPanel>
-            </Border>
-        </DataTemplate>
-
         <!-- ============ Fila MixSalidas (volumen = volumen de Windows) ============ -->
         <DataTemplate x:Key="MixSalidasRowTemplate">
-            <Border Style="{StaticResource StripBorder}" BorderBrush="{StaticResource AccentBrush}">
+            <Border Style="{StaticResource StripBorder}" BorderBrush="{DynamicResource AccentBrush}">
                 <StackPanel>
                     <DockPanel>
                         <TextBlock DockPanel.Dock="Left" Text="{Binding Title}" Width="92" VerticalAlignment="Center"
-                                   FontWeight="Bold" FontSize="12" Foreground="{StaticResource AccentBrush}" />
+                                   FontWeight="Bold" FontSize="12" Foreground="{DynamicResource AccentBrush}" />
                         <ComboBox ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}"
                                   ToolTip="{Binding SelectedDevice}" />
                     </DockPanel>
@@ -141,7 +71,7 @@
                                       IsChecked="{Binding IsMuted}" />
                     </Grid>
                     <DockPanel Margin="0,6,0,0">
-                        <TextBlock Text="Apps nuevas →" Foreground="{StaticResource DimTextBrush}" VerticalAlignment="Center"
+                        <TextBlock Text="Apps nuevas →" Foreground="{DynamicResource DimTextBrush}" VerticalAlignment="Center"
                                    Margin="0,0,6,0" ToolTip="Ruteo inicial de las apps que empiecen a sonar en MixSalidas" />
                         <ItemsControl ItemsSource="{Binding Routes}">
                             <ItemsControl.ItemsPanel>
@@ -157,73 +87,118 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </DockPanel>
-                    <TextBlock Text="{Binding Hint}" Foreground="{StaticResource DimTextBrush}" FontSize="10"
+                    <TextBlock Text="{Binding Hint}" Foreground="{DynamicResource DimTextBrush}" FontSize="10"
                                TextWrapping="Wrap" Margin="0,4,0,0" />
                     <TextBlock Text="{Binding Status}" Style="{StaticResource StatusText}" />
                 </StackPanel>
             </Border>
         </DataTemplate>
 
-        <!-- ============ Fila de aplicación (horizontal, minimizable) ============ -->
+        <!-- ============ Aplicación. Minimizada: tecla de Stream Deck. Desplegada: tramo de la franja de color.
+             Fuera de los controles: clic = desplegar / minimizar, rueda = volumen ============ -->
         <DataTemplate x:Key="AppRowTemplate">
-            <Border Style="{StaticResource StripBorder}" Padding="6,4" Margin="3,2">
-                <StackPanel>
-                    <DockPanel>
-                        <ToggleButton DockPanel.Dock="Left" Style="{StaticResource ChevronToggle}"
-                                      IsChecked="{Binding IsExpanded}" ToolTip="Mostrar / ocultar controles" />
-                        <TextBlock DockPanel.Dock="Right" Text="{Binding GainText}" Width="40" FontWeight="Bold"
-                                   TextAlignment="Right" VerticalAlignment="Center" />
-                        <TextBlock DockPanel.Dock="Right" Text="MUTE" FontSize="9" FontWeight="Bold" Margin="6,0"
-                                   Foreground="{StaticResource MuteBrush}" VerticalAlignment="Center"
-                                   Visibility="{Binding IsMuted, Converter={StaticResource BoolToVis}}" />
-                        <TextBlock Text="{Binding Title}" Style="{StaticResource StripTitle}" VerticalAlignment="Center"
-                                   ToolTip="{Binding Subtitle}" />
+            <Grid>
+            <Border Style="{StaticResource DeckKey}" ToolTip="{Binding Title}"
+                    MouseLeftButtonDown="OnAppRowMouseDown" MouseLeftButtonUp="OnAppRowMouseUp"
+                    MouseWheel="OnAppRowMouseWheel">
+                <DockPanel>
+                    <!-- Como la pantalla del Stream Deck +: altavoz, barrita y % -->
+                    <DockPanel DockPanel.Dock="Bottom">
+                        <ToggleButton DockPanel.Dock="Left" Style="{StaticResource SpeakerToggle}" Height="22" Width="24"
+                                      IsChecked="{Binding IsMuted}" />
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding GainText}" FontWeight="Bold" Foreground="White"
+                                   MinWidth="32" TextAlignment="Right" VerticalAlignment="Center" Margin="4,0,2,0" />
+                        <ProgressBar Style="{StaticResource KeyVolumeBar}" Value="{Binding Gain, Mode=OneWay}" />
                     </DockPanel>
-
-                    <Grid Margin="18,4,0,2" Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVis}}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" MinWidth="80" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource HFaderBlock}" />
-                        <ItemsControl Grid.Column="1" ItemsSource="{Binding Routes}" Margin="8,0,0,0" VerticalAlignment="Center">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <StackPanel Orientation="Horizontal" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <ToggleButton Style="{StaticResource RouteToggle}" Margin="2,0"
-                                                  Content="{Binding Label}" IsChecked="{Binding IsOn}" />
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <ToggleButton Grid.Column="2" Style="{StaticResource MuteToggle}" Content="Mute" Margin="2,0,0,0"
-                                      VerticalAlignment="Center" IsChecked="{Binding IsMuted}" />
+                    <TextBlock DockPanel.Dock="Bottom" Text="{Binding Title}" FontSize="10.5" FontWeight="SemiBold" Foreground="White" Margin="-4,0"
+                               TextAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    <Grid>
+                        <ContentControl Style="{StaticResource AppIcon}" Width="44" Height="44" Foreground="White" />
+                        <TextBlock Text="⚠" FontSize="14" Foreground="{StaticResource SoloBrush}" ToolTip="{Binding Status}"
+                                   HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Status}" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                     </Grid>
-
-                    <StackPanel Margin="18,0,0,0" Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVis}}">
-                        <TextBlock Text="{Binding DeviceText}" Foreground="{StaticResource DimTextBrush}" FontSize="10"
-                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding DeviceText}" />
-                        <TextBlock Text="⚠ Esta app no suena en MixSalidas: también se oye directa en su dispositivo."
-                                   Foreground="{StaticResource SoloBrush}" FontSize="10" TextWrapping="Wrap"
-                                   Visibility="{Binding ShowDirectWarning, Converter={StaticResource BoolToVis}}" />
-                    </StackPanel>
-                    <TextBlock Text="{Binding Status}" Style="{StaticResource StatusText}" Margin="18,0,0,0" />
-                </StackPanel>
+                </DockPanel>
             </Border>
+
+            <Border Style="{StaticResource AppRowBorder}"
+                    Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVis}}"
+                    MouseLeftButtonDown="OnAppRowMouseDown" MouseLeftButtonUp="OnAppRowMouseUp"
+                    MouseWheel="OnAppRowMouseWheel">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <ContentControl Style="{StaticResource AppIcon}" Width="44" Height="44" Foreground="White"
+                                    Margin="0,2,14,0" VerticalAlignment="Center" />
+
+                    <StackPanel Grid.Column="1">
+                        <DockPanel>
+                            <ToggleButton DockPanel.Dock="Right" Style="{StaticResource ChevronToggle}" Margin="4,0,0,0" Foreground="White"
+                                          IsChecked="{Binding IsExpanded}" ToolTip="Minimizar" />
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding GainText}" Width="56" FontSize="17" FontWeight="Bold"
+                                       TextAlignment="Right" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                       ToolTip="{Binding Title}" />
+                        </DockPanel>
+
+                        <StackPanel>
+                            <DockPanel Margin="-6,2,0,0">
+                                <ToggleButton Style="{StaticResource SpeakerToggle}" IsChecked="{Binding IsMuted}"
+                                              Margin="0,0,6,0" />
+                                <Slider Style="{StaticResource AppVolumeSlider}"
+                                        Minimum="{Binding FaderMin}" Maximum="{Binding FaderMax}" Value="{Binding Gain}"
+                                        c:FaderBehavior.ResetValue="{Binding FaderDefault}" />
+                            </DockPanel>
+                            <c:VuMeter Plain="True" Orientation="Horizontal" Height="3" Margin="28,2,0,0"
+                                       LevelL="{Binding LevelL}" LevelR="{Binding LevelR}" />
+                            <DockPanel Margin="28,6,0,0">
+                                <ItemsControl ItemsSource="{Binding Routes}" Margin="0,0,8,0">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <ToggleButton Style="{StaticResource StripRouteToggle}" Margin="0,0,4,0"
+                                                          Content="{Binding Label}" IsChecked="{Binding IsOn}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Text="{Binding DeviceText}" Foreground="#D0FFFFFF" FontSize="10"
+                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding DeviceText}" />
+                            </DockPanel>
+                            <TextBlock Text="⚠ Esta app no suena en MixSalidas: también se oye directa en su dispositivo."
+                                       FontSize="10" FontWeight="SemiBold" TextWrapping="Wrap" Margin="28,4,0,0"
+                                       Visibility="{Binding ShowDirectWarning, Converter={StaticResource BoolToVis}}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding Status}" Style="{StaticResource StatusText}" Foreground="White" FontWeight="SemiBold" Margin="28,4,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+            </Grid>
         </DataTemplate>
 
-        <!-- ============ Tira de procesado de una salida física (A1/A2/A3) ============ -->
+        <!-- ============ Tira de una salida física (A1/A2/A3): dispositivo, EQ, pad y fader ============ -->
         <DataTemplate x:Key="OutputBusEqTemplate">
             <Border Style="{StaticResource StripBorder}" Width="168">
                 <StackPanel>
                     <TextBlock Text="{Binding Title}" HorizontalAlignment="Center" FontSize="14" FontWeight="Bold"
-                               Foreground="{StaticResource AccentBrush}" />
-                    <TextBlock Text="{Binding DeviceLabel}" ToolTip="{Binding DeviceLabel}" HorizontalAlignment="Center"
-                               Foreground="{StaticResource DimTextBrush}" FontSize="10" TextTrimming="CharacterEllipsis" />
+                               Foreground="{DynamicResource AccentBrush}" />
+                    <ComboBox ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}"
+                              ToolTip="{Binding DeviceLabel}" Margin="0,4,0,0" />
                     <TextBlock Text="{Binding Status}" Style="{StaticResource StatusText}" />
 
                     <TextBlock Text="EQUALIZER" Style="{StaticResource SectionLabel}" />
@@ -251,8 +226,9 @@
     <DockPanel Margin="6">
         <!-- Cabecera -->
         <DockPanel DockPanel.Dock="Top" Margin="6,2,6,4">
-            <TextBlock Text="MINI-MIXER" FontSize="18" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" />
-            <TextBlock Text="{Binding RunningFormat}" Foreground="{StaticResource DimTextBrush}"
+            <TextBlock Text="MINI-MIXER" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"
+                       Effect="{DynamicResource GlowEffect}" />
+            <TextBlock Text="{Binding RunningFormat}" Foreground="{DynamicResource DimTextBrush}"
                        VerticalAlignment="Bottom" HorizontalAlignment="Right" />
         </DockPanel>
 
@@ -262,68 +238,8 @@
         <ScrollViewer x:Name="RootScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
             <Grid x:Name="RootGrid">
 
-                <!-- MICRÓFONO (referencia imagen 3) -->
-                <Border x:Name="MicSection" Style="{StaticResource SectionBorder}" HorizontalAlignment="Left" VerticalAlignment="Top">
-                    <DockPanel>
-                        <TextBlock DockPanel.Dock="Top" Text="MICRÓFONO" Style="{StaticResource SectionHeader}" />
-                        <Border Style="{StaticResource StripBorder}" Width="196" DataContext="{Binding Mic}">
-                            <StackPanel>
-                                <ComboBox ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" />
-                                <TextBlock Text="{Binding Status}" Style="{StaticResource StatusText}" />
-
-                                <TextBlock Text="INTELLIPAN" Style="{StaticResource SectionLabel}" />
-                                <c:PanPad Height="96" X="{Binding PanX}" Y="{Binding PadY}"
-                                          LeftLabel="L" RightLabel="R" TopLabel="brillo +" BottomLabel="voz cálida" />
-
-                                <UniformGrid Columns="3" Margin="0,6,0,0">
-                                    <c:Knob Label="Comp." Value="{Binding Comp}" />
-                                    <c:Knob Label="Gate" Value="{Binding Gate}" />
-                                    <c:Knob Label="Denoiser" Value="{Binding Denoiser}" />
-                                </UniformGrid>
-
-                                <TextBlock Text="EQUALIZER" Style="{StaticResource SectionLabel}" />
-                                <UniformGrid Columns="3">
-                                    <c:Knob Label="Bass" Minimum="-12" Maximum="12" Value="{Binding EqLow}" />
-                                    <c:Knob Label="Mid" Minimum="-12" Maximum="12" Value="{Binding EqMid}" />
-                                    <c:Knob Label="Treble" Minimum="-12" Maximum="12" Value="{Binding EqHigh}" />
-                                </UniformGrid>
-                                <UniformGrid Columns="2">
-                                    <c:Knob Label="HPF Hz" Minimum="20" Maximum="500" DefaultValue="20" ValueFormat="0"
-                                            Value="{Binding HighPass}" />
-                                    <c:Knob Label="LPF kHz" Minimum="2" Maximum="20" DefaultValue="20" ValueFormat="0.#"
-                                            Value="{Binding LowPass}" />
-                                </UniformGrid>
-
-                                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource FaderBlock}" />
-                            </StackPanel>
-                        </Border>
-                    </DockPanel>
-                </Border>
-
-                <!-- Columna central: los bloques se apilan; al ocultar uno queda sólo su título -->
-                <StackPanel x:Name="MiddleColumn" VerticalAlignment="Top">
-
-                <!-- ENTRADAS VIRTUALES (se pueden ocultar; las tiras se reacomodan si falta ancho) -->
-                <Border x:Name="VirtualSection" Style="{StaticResource SectionBorder}">
-                    <DockPanel>
-                        <DockPanel DockPanel.Dock="Top">
-                            <ToggleButton DockPanel.Dock="Right" Style="{StaticResource HideToggle}"
-                                          IsChecked="{Binding VirtualInputsVisible, Converter={x:Static c:InverseBool.Instance}}" />
-                            <TextBlock Text="VIRTUAL INPUTS" Style="{StaticResource SectionHeader}" Margin="0" />
-                        </DockPanel>
-                        <ItemsControl ItemsSource="{Binding VirtualInputs}" ItemTemplate="{StaticResource VirtualInputTemplate}"
-                                      Margin="0,4,0,0" Visibility="{Binding VirtualInputsVisible, Converter={StaticResource BoolToVis}}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <WrapPanel Orientation="Horizontal" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                        </ItemsControl>
-                    </DockPanel>
-                </Border>
-
-                <!-- PROCESADO DE SALIDAS A1–A3 (minimizable; mismo EQ / filtros / pad que las entradas) -->
-                <Border x:Name="OutputEqSection" Style="{StaticResource SectionBorder}">
+                <!-- SALIDAS A1–A3 (minimizable; dispositivo, volumen y EQ / filtros / pad) -->
+                <Border x:Name="OutputEqSection" Style="{StaticResource SectionBorder}" VerticalAlignment="Top">
                     <DockPanel>
                         <DockPanel DockPanel.Dock="Top">
                             <ToggleButton DockPanel.Dock="Right" Style="{StaticResource HideToggle}"
@@ -341,9 +257,8 @@
                         </ItemsControl>
                     </DockPanel>
                 </Border>
-                </StackPanel>
 
-                <!-- SALIDAS + APLICACIONES -->
+                <!-- MIXSALIDAS + APLICACIONES -->
                 <Border x:Name="RightSection" Style="{StaticResource SectionBorder}" VerticalAlignment="Top">
                     <StackPanel>
                         <TextBlock Text="MIXSALIDAS · salida virtual de Windows" Style="{StaticResource SectionHeader}" />
@@ -355,33 +270,232 @@
                             <TextBlock Text="APLICACIONES" Style="{StaticResource SectionHeader}" Margin="0" />
                         </DockPanel>
                         <TextBlock Text="Ninguna aplicación tiene sesiones de audio abiertas" Margin="0,8"
-                                   Foreground="{StaticResource DimTextBrush}" HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource DimTextBrush}" HorizontalAlignment="Center"
                                    Visibility="{Binding HasNoApps, Converter={StaticResource BoolToVis}}" />
-                        <ItemsControl ItemsSource="{Binding Apps}" ItemTemplate="{StaticResource AppRowTemplate}" />
-
-                        <TextBlock Text="SALIDAS FÍSICAS" Style="{StaticResource SectionHeader}" Margin="0,10,0,4" />
-                        <ItemsControl ItemsSource="{Binding PhysicalOutputs}" ItemTemplate="{StaticResource BusRowTemplate}" />
-
-                        <TextBlock Text="MICRÓFONO VIRTUAL" Style="{StaticResource SectionHeader}" Margin="0,10,0,4" />
-                        <ContentControl Content="{Binding VirtualMic}" ContentTemplate="{StaticResource BusRowTemplate}" />
+                        <ItemsControl ItemsSource="{Binding Apps}" ItemTemplate="{StaticResource AppRowTemplate}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <c:DeckPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemContainerStyle>
+                                <Style TargetType="ContentPresenter">
+                                    <Setter Property="c:DeckPanel.IsWide" Value="{Binding IsExpanded}" />
+                                </Style>
+                            </ItemsControl.ItemContainerStyle>
+                        </ItemsControl>
                     </StackPanel>
                 </Border>
             </Grid>
         </ScrollViewer>
         </TabItem>
 
+        <!-- ===================== TEMAS ===================== -->
+        <TabItem Header="Temas">
+            <ScrollViewer Foreground="{DynamicResource TextBrush}" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <StackPanel MaxWidth="760" HorizontalAlignment="Left" Margin="4" DataContext="{Binding Theme}">
+                    <Border Style="{StaticResource SectionBorder}" Padding="14,10">
+                        <StackPanel>
+                            <TextBlock Text="TEMAS LISTOS" Style="{StaticResource SectionHeader}" HorizontalAlignment="Left" />
+                            <TextBlock Text="Elige uno como punto de partida y cambia después lo que quieras. Todo se ve al momento y se guarda solo."
+                                       TextWrapping="Wrap" Foreground="{DynamicResource DimTextBrush}" Margin="0,0,0,8" />
+                            <ItemsControl ItemsSource="{Binding Presets}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource PresetButton}" Click="OnThemePresetClick" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource SectionBorder}" Padding="14,10">
+                        <StackPanel>
+                            <TextBlock Text="COLORES" Style="{StaticResource SectionHeader}" HorizontalAlignment="Left" />
+                            <ItemsControl ItemsSource="{Binding Colors}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,4">
+                                            <Button Style="{StaticResource SwatchButton}" Click="OnPickColorClick" />
+                                            <TextBox Text="{Binding Hex}" Width="74" Margin="8,0,14,0" Padding="4,3" MaxLength="7"
+                                                     Background="{DynamicResource InsetBrush}" Foreground="{DynamicResource TextBrush}"
+                                                     CaretBrush="{DynamicResource TextBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                                     VerticalAlignment="Center" ToolTip="Código del color (#RRGGBB). Se aplica al salir del cuadro." />
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding Hint}" FontSize="10" Foreground="{DynamicResource DimTextBrush}" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource SectionBorder}" Padding="14,10">
+                        <StackPanel>
+                            <TextBlock Text="EFECTOS" Style="{StaticResource SectionHeader}" HorizontalAlignment="Left" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="150" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="56" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="32" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="32" />
+                                    <RowDefinition Height="32" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="Transparencia" VerticalAlignment="Center" />
+                                <Slider Grid.Column="1" Style="{StaticResource HFader}" Maximum="80" Value="{Binding Transparency}"
+                                        IsEnabled="{Binding SupportsTransparency}" c:FaderBehavior.ResetValue="0"
+                                        AutomationProperties.Name="Transparencia" />
+                                <TextBlock Grid.Column="2" Text="{Binding TransparencyText}" FontWeight="Bold" TextAlignment="Right" VerticalAlignment="Center" />
+                                <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Text="La transparencia necesita Windows 11 (22H2 o posterior)."
+                                           Foreground="{DynamicResource DimTextBrush}" FontSize="10"
+                                           Visibility="{Binding NoTransparency, Converter={StaticResource BoolToVis}}" />
+                                <TextBlock Grid.Row="2" Text="Bloom (resplandor)" VerticalAlignment="Center" />
+                                <Slider Grid.Row="2" Grid.Column="1" Style="{StaticResource HFader}" Maximum="100" Value="{Binding Bloom}"
+                                        c:FaderBehavior.ResetValue="0" AutomationProperties.Name="Bloom" />
+                                <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding BloomText}" FontWeight="Bold" TextAlignment="Right" VerticalAlignment="Center" />
+                                <TextBlock Grid.Row="3" Text="Esquinas redondeadas" VerticalAlignment="Center" />
+                                <Slider Grid.Row="3" Grid.Column="1" Style="{StaticResource HFader}" Maximum="24" Value="{Binding Roundness}"
+                                        c:FaderBehavior.ResetValue="12" AutomationProperties.Name="Esquinas" />
+                                <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding RoundnessText}" FontWeight="Bold" TextAlignment="Right" VerticalAlignment="Center" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource SectionBorder}" Padding="14,10">
+                        <StackPanel>
+                            <TextBlock Text="PANEL DE APLICACIONES" Style="{StaticResource SectionHeader}" HorizontalAlignment="Left" />
+                            <DockPanel Margin="0,4">
+                                <TextBlock Text="Color de las teclas" Width="150" VerticalAlignment="Center" />
+                                <ComboBox Width="200" HorizontalAlignment="Left" ItemsSource="{Binding KeyStyles}" SelectedItem="{Binding SelectedKeyStyle}" />
+                            </DockPanel>
+                            <DockPanel Margin="0,4">
+                                <TextBlock Text="Relleno de los huecos" Width="150" VerticalAlignment="Center" />
+                                <ComboBox Width="200" HorizontalAlignment="Left" ItemsSource="{Binding Fills}" SelectedItem="{Binding SelectedFill}" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Button Style="{StaticResource AccentButton}" Content="Restablecer todo" Click="OnThemeResetClick"
+                            HorizontalAlignment="Left" Margin="4,8" />
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+
+        <!-- ===================== CELULAR ===================== -->
+        <TabItem Header="Celular">
+            <ScrollViewer Foreground="{DynamicResource TextBrush}" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <StackPanel MaxWidth="760" HorizontalAlignment="Left" Margin="4" DataContext="{Binding Remote}">
+                    <Border Style="{StaticResource SectionBorder}" Padding="14,10">
+                        <StackPanel>
+                            <TextBlock Text="CONTROL DESDE EL CELULAR" Style="{StaticResource SectionHeader}" HorizontalAlignment="Left" />
+                            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource DimTextBrush}" Margin="0,0,0,10"
+                                       Text="Maneja el mezclador desde el celular en tiempo real. El PC y el celular tienen que estar en la misma red (el mismo router)." />
+                            <CheckBox Content="Permitir el control desde el celular" IsChecked="{Binding IsEnabled}" />
+                            <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Foreground="{DynamicResource AccentBrush}" Margin="24,6,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- App nativa: se instala y se empareja una sola vez -->
+                    <Border Style="{StaticResource SectionBorder}" Padding="14,10"
+                            Visibility="{Binding IsRunning, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="APP PARA ANDROID" Style="{StaticResource SectionHeader}" HorizontalAlignment="Left" />
+                            <DockPanel Visibility="{Binding HasApp, Converter={StaticResource BoolToVis}}">
+                                <Border DockPanel.Dock="Left" Width="180" Height="180" CornerRadius="8" Background="White" Padding="2"
+                                        VerticalAlignment="Top" Margin="0,4,18,4">
+                                    <Image Source="{Binding AppQr}" AutomationProperties.Name="Código QR para instalar la app" />
+                                </Border>
+                                <StackPanel>
+                                    <TextBlock TextWrapping="Wrap" Text="1. Escanea este código con la cámara del celular: descarga la app. Instálala." />
+                                    <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Text="2. Ábrela y toca tu PC en la lista." />
+                                    <TextBlock TextWrapping="Wrap" Margin="0,4,0,8" Text="3. Aquí saldrá un aviso con un número: pulsa «Permitir»." />
+                                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource DimTextBrush}"
+                                               Text="Solo se hace una vez. Después abres la app y encuentra el PC sola, aunque cambie su dirección." />
+                                    <TextBlock Text="{Binding AppLink}" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,0" />
+                                </StackPanel>
+                            </DockPanel>
+                            <StackPanel Visibility="{Binding HasDevices, Converter={StaticResource BoolToVis}}" Margin="0,10,0,0">
+                                <TextBlock Text="Celulares emparejados" Foreground="{DynamicResource DimTextBrush}" />
+                                <ItemsControl ItemsSource="{Binding Devices}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel Margin="0,4,0,0">
+                                                <Button DockPanel.Dock="Right" Style="{StaticResource AccentButton}" Content="Quitar" Click="OnForgetDeviceClick"
+                                                        ToolTip="Deja de poder controlar Mini-Mixer hasta que se empareje de nuevo" />
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Alternativa sin instalar (iPhone, tablets, otro PC) -->
+                    <Border Style="{StaticResource SectionBorder}" Padding="14,10"
+                            Visibility="{Binding IsRunning, Converter={StaticResource BoolToVis}}">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Left" Width="230" Height="230" CornerRadius="8" Background="White" Padding="4"
+                                    VerticalAlignment="Top" Margin="0,4,18,4">
+                                <Image Source="{Binding Qr}" AutomationProperties.Name="Código QR para el celular" />
+                            </Border>
+                            <StackPanel>
+                                <TextBlock Text="SIN INSTALAR: DESDE EL NAVEGADOR" Style="{StaticResource SectionHeader}" HorizontalAlignment="Left" />
+                                <TextBlock TextWrapping="Wrap" Text="1. Abre la cámara del celular y apunta al código." />
+                                <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Text="2. Toca el enlace que aparece. Listo." />
+                                <TextBlock TextWrapping="Wrap" Margin="0,4,0,8" Foreground="{DynamicResource DimTextBrush}"
+                                           Text="Para tenerlo a mano, usa «Añadir a pantalla de inicio» en el navegador del celular." />
+                                <StackPanel Visibility="{Binding HasSeveralAddresses, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <TextBlock Text="Red del PC" Foreground="{DynamicResource DimTextBrush}" />
+                                    <ComboBox ItemsSource="{Binding Addresses}" SelectedItem="{Binding SelectedAddress}" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding PlainLink}" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8" />
+                                <WrapPanel>
+                                    <Button Style="{StaticResource AccentButton}" Content="Copiar enlace completo" Click="OnCopyLinkClick" Margin="0,0,8,6" />
+                                    <Button Style="{StaticResource AccentButton}" Content="Generar código nuevo" Click="OnRenewTokenClick" Margin="0,0,0,6"
+                                            ToolTip="Desconecta los navegadores y anula los códigos anteriores. No afecta a la app." />
+                                </WrapPanel>
+                                <TextBlock TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource DimTextBrush}"
+                                           Text="El código contiene tu clave: quien lo tenga y esté en tu red puede manejar el mezclador. Si lo compartiste por error, genera uno nuevo." />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource SectionBorder}" Padding="14,10"
+                            Visibility="{Binding IsRunning, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="SI EL CELULAR NO CONECTA" Style="{StaticResource SectionHeader}" HorizontalAlignment="Left" />
+                            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource DimTextBrush}"
+                                       Text="• La primera vez, Windows pregunta si Mini-Mixer puede usar la red: elige «Permitir». Si lo cerraste, búscalo en Seguridad de Windows › Firewall › Permitir una aplicación, y marca Privada y Pública según cómo tengas tu red.&#10;• Comprueba que el celular usa tu Wi-Fi y no los datos móviles ni una VPN.&#10;• Las redes de invitados suelen impedir que los dispositivos se vean entre sí." />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+
         <!-- ===================== CONFIGURACIÓN ===================== -->
         <TabItem Header="Configuración">
-            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <ScrollViewer Foreground="{DynamicResource TextBrush}" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                 <StackPanel MaxWidth="760" HorizontalAlignment="Left" Margin="4">
 
                     <!-- Nivel máximo por salida -->
                     <Border Style="{StaticResource SectionBorder}" Padding="14,10">
                         <StackPanel>
                             <TextBlock Text="NIVEL MÁXIMO DE LAS SALIDAS" Style="{StaticResource SectionHeader}" HorizontalAlignment="Left" />
-                            <TextBlock TextWrapping="Wrap" Foreground="{StaticResource DimTextBrush}" Margin="0,0,0,8"
+                            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource DimTextBrush}" Margin="0,0,0,8"
                                        Text="Es el nivel que entrega cada salida con su fader al 100 %. Funciona como un segundo control interno: aunque subas el fader al máximo, la salida nunca pasa de aquí. 0 dB (centro) es el estándar: el audio sale tal cual. Hacia la izquierda se limita hasta −40 dB; hacia la derecha se puede subir hasta +6 dB (si el audio ya viene a tope, el limitador contiene los picos). Doble clic en la barra: vuelve a 0 dB." />
-                            <ItemsControl ItemsSource="{Binding AllBuses}">
+                            <ItemsControl ItemsSource="{Binding PhysicalOutputs}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <Grid Margin="0,4">
@@ -391,8 +505,8 @@
                                                 <ColumnDefinition Width="76" />
                                             </Grid.ColumnDefinitions>
                                             <StackPanel VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding Title}" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" />
-                                                <TextBlock Text="{Binding DeviceLabel}" FontSize="10" Foreground="{StaticResource DimTextBrush}"
+                                                <TextBlock Text="{Binding Title}" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
+                                                <TextBlock Text="{Binding DeviceLabel}" FontSize="10" Foreground="{DynamicResource DimTextBrush}"
                                                            TextTrimming="CharacterEllipsis" ToolTip="{Binding DeviceLabel}" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="1" Margin="8,0" VerticalAlignment="Center">
@@ -401,9 +515,9 @@
                                                         c:FaderBehavior.ResetValue="50"
                                                         ToolTip="Doble clic: 0 dB (estándar)" />
                                                 <Grid Margin="0,1,0,0">
-                                                    <TextBlock Text="−40 dB" FontSize="9" Foreground="{StaticResource DimTextBrush}" HorizontalAlignment="Left" />
-                                                    <TextBlock Text="0 dB" FontSize="9" Foreground="{StaticResource DimTextBrush}" HorizontalAlignment="Center" />
-                                                    <TextBlock Text="+6 dB" FontSize="9" Foreground="{StaticResource DimTextBrush}" HorizontalAlignment="Right" />
+                                                    <TextBlock Text="−40 dB" FontSize="9" Foreground="{DynamicResource DimTextBrush}" HorizontalAlignment="Left" />
+                                                    <TextBlock Text="0 dB" FontSize="9" Foreground="{DynamicResource DimTextBrush}" HorizontalAlignment="Center" />
+                                                    <TextBlock Text="+6 dB" FontSize="9" Foreground="{DynamicResource DimTextBrush}" HorizontalAlignment="Right" />
                                                 </Grid>
                                             </StackPanel>
                                             <TextBlock Grid.Column="2" Text="{Binding MaxLevelText}" FontWeight="Bold"
@@ -424,9 +538,9 @@
                                 <ComboBox Width="200" HorizontalAlignment="Left"
                                           ItemsSource="{Binding SampleRateOptions}" SelectedItem="{Binding SelectedSampleRate}" />
                             </DockPanel>
-                            <TextBlock Margin="0,6,0,0" Foreground="{StaticResource DimTextBrush}">
+                            <TextBlock Margin="0,6,0,0" Foreground="{DynamicResource DimTextBrush}">
                                 <Run Text="Funcionando ahora a:" />
-                                <Run Text="{Binding RunningFormat, Mode=OneWay}" Foreground="{StaticResource TextBrush}" />
+                                <Run Text="{Binding RunningFormat, Mode=OneWay}" Foreground="{DynamicResource TextBrush}" />
                             </TextBlock>
                             <StackPanel Orientation="Horizontal" Margin="0,8,0,0"
                                         Visibility="{Binding NeedsRestart, Converter={StaticResource BoolToVis}}">
@@ -434,7 +548,7 @@
                                            VerticalAlignment="Center" Margin="0,0,10,0" />
                                 <Button Style="{StaticResource AccentButton}" Content="Reiniciar ahora" Click="OnRestartClick" />
                             </StackPanel>
-                            <TextBlock TextWrapping="Wrap" Foreground="{StaticResource DimTextBrush}" Margin="0,10,0,0" FontSize="10.5"
+                            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource DimTextBrush}" Margin="0,10,0,0" FontSize="10.5"
                                        Text="Es la frecuencia a la que Mini-Mixer mezcla y procesa internamente. Las apps (Spotify, navegador, juegos) y Meet/Discord trabajan a 48 kHz, así que su audio se convierte a la frecuencia de mezcla y, al salir, a la de cada dispositivo. 96 o 192 kHz multiplican por 2 o por 4 el trabajo de la CPU. Para que la salida llegue de verdad a 192 kHz, configura también el dispositivo: Panel de sonido › dispositivo › Propiedades › Opciones avanzadas › Formato predeterminado." />
                         </StackPanel>
                     </Border>
@@ -448,7 +562,7 @@
                             <CheckBox Content="Al encender, abrir la ventana (si no, se queda en la bandeja y avisa con una notificación)"
                                       Margin="24,8,0,0" IsChecked="{Binding StartupShowWindow}"
                                       IsEnabled="{Binding StartWithWindows}" />
-                            <TextBlock TextWrapping="Wrap" Foreground="{StaticResource DimTextBrush}" Margin="0,6,0,0" FontSize="10.5"
+                            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource DimTextBrush}" Margin="0,6,0,0" FontSize="10.5"
                                        Text="Al encender el PC, Mini-Mixer espera a que el audio de Windows esté listo antes de arrancar. La configuración se guarda en %APPDATA%\MiniMixer\settings.json y el registro de arranques en %APPDATA%\MiniMixer\mini-mixer.log." />
                         </StackPanel>
                     </Border>

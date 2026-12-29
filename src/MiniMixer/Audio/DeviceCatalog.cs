@@ -2,7 +2,7 @@ using NAudio.CoreAudioApi;
 
 namespace MiniMixer.Audio;
 
-public sealed record DeviceOption(string Label, string? DeviceId, bool IsLoopback = false)
+public sealed record DeviceOption(string Label, string? DeviceId)
 {
     public override string ToString() => Label;
 }
@@ -29,31 +29,6 @@ public static class DeviceCatalog
         foreach (var d in Enumerator.EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active))
             list.Add(new DeviceOption(NameOf(d), d.ID));
         return list;
-    }
-
-    /// <param name="includeLoopback">Añade "Loopback · X" por cada salida (útil para entradas virtuales).</param>
-    public static List<DeviceOption> Inputs(bool includeLoopback)
-    {
-        var list = new List<DeviceOption> { None };
-        foreach (var d in Enumerator.EnumerateAudioEndPoints(DataFlow.Capture, DeviceState.Active))
-            list.Add(new DeviceOption(NameOf(d), d.ID));
-
-        if (includeLoopback)
-            foreach (var d in Enumerator.EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active))
-                list.Add(new DeviceOption("Loopback · " + NameOf(d), d.ID, IsLoopback: true));
-        return list;
-    }
-
-    /// <summary>
-    /// Busca el lado "de reproducción" de un cable virtual para el micrófono virtual.
-    /// VB-Cable funciona solo; los VAIO de Voicemeeter necesitan Voicemeeter abierto.
-    /// </summary>
-    public static string? FindVirtualCableId(IEnumerable<DeviceOption> outputs)
-    {
-        var list = outputs.Where(o => o.DeviceId != null).ToList();
-        return (list.FirstOrDefault(o => o.Label.Contains("CABLE Input", StringComparison.OrdinalIgnoreCase))
-                ?? list.FirstOrDefault(o => o.Label.Contains("VB-Audio Virtual Cable", StringComparison.OrdinalIgnoreCase)))
-               ?.DeviceId;
     }
 
     /// <summary>Endpoint de reproducción que hace de "MixSalidas" (buscado por nombre).</summary>

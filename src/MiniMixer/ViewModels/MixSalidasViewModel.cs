@@ -7,7 +7,7 @@ namespace MiniMixer.ViewModels;
 
 /// <summary>
 /// "MixSalidas": dispositivo de reproducción virtual que se pone como salida predeterminada de Windows.
-/// Las apps que suenan en él se capturan una a una y se envían a A1/A2/A3/B1.
+/// Las apps que suenan en él se capturan una a una y se envían a A1/A2/A3.
 ///
 /// Su volumen de Windows (icono de altavoz de la barra de tareas) está enlazado en ambos sentidos
 /// con el fader de esta fila. Como el driver no aplica ese volumen a lo capturado (medido: 25 %
@@ -61,7 +61,6 @@ public sealed class MixSalidasViewModel : StripViewModelBase, IDisposable
     public event Action? MasterChanged;
 
     public IReadOnlyList<DeviceOption> Devices { get; }
-    public override bool ShowSolo => false;
     public string? DeviceId => _selectedDevice?.DeviceId;
     public IReadOnlyList<bool> DefaultRoutes => Routes.Select(r => r.IsOn).ToList();
 

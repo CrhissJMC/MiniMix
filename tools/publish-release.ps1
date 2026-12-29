@@ -18,7 +18,8 @@ if (-not (Test-Path $git)) { $git = 'git' }
 
 $assets = @(
     (Join-Path $dist "MiniMixer-Setup-$version.exe"),
-    (Join-Path $dist 'MiniMixer.exe')
+    (Join-Path $dist 'MiniMixer.exe'),
+    (Join-Path $dist 'Mini-Mixer.apk')
 )
 foreach ($a in $assets) { if (-not (Test-Path $a)) { throw "Falta $a. Ejecuta antes tools\build-release.ps1" } }
 
@@ -33,11 +34,19 @@ $body = @"
 
 **¿Primera vez o reinstalando?** Sigue la guía paso a paso: [INSTALAR.md](https://github.com/$repo/blob/main/INSTALAR.md)
 
+### Novedades
+- **App para Android**: el mismo mezclador en el celular, en tiempo real por Wi-Fi. Se empareja una sola vez y después encuentra el PC sola. También se puede usar desde el navegador.
+- **Temas**: colores, transparencia, bloom, esquinas y relleno de los huecos.
+- **Aplicaciones como teclas de Stream Deck**, que se despliegan en una franja con degradado.
+- Selector de dispositivo debajo de A1, A2 y A3.
+- Se quitaron el micrófono, el micrófono virtual B1 y las entradas virtuales. VB-Cable ya no hace falta.
+
 ### Descargas
 - **MiniMixer-Setup-$version.exe**: instalador (recomendado). Sin administrador, crea el acceso directo, el inicio con Windows y la desinstalación.
 - **MiniMixer.exe**: versión portable, un solo archivo; se abre sin instalar.
+- **Mini-Mixer.apk**: app para Android 8 o posterior. También se instala con el QR de la pestaña **Celular**.
 
-No hace falta instalar .NET (va incluido). Requisitos: Windows 10 2004 o posterior (x64), [VB-Cable](https://vb-audio.com/Cable/) para el micrófono virtual **MinMix-B1** y [Voicemeeter Potato](https://vb-audio.com/Voicemeeter/potato.htm) para la salida virtual **MixSalidas** (no hace falta abrir Voicemeeter).
+No hace falta instalar .NET (va incluido). Requisitos: Windows 10 2004 o posterior (x64), [Voicemeeter Potato](https://vb-audio.com/Voicemeeter/potato.htm) para la salida virtual **MixSalidas** (no hace falta abrir Voicemeeter).
 
 Si Windows muestra "Windows protegió su PC": **Más información › Ejecutar de todas formas** (el instalador no tiene firma digital de pago).
 "@

@@ -1,0 +1,7 @@
+<!-- Tres faders, como el icono del PC -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#4A5661" android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M38,34V74M54,34V74M70,34V74" />
+    <path android:strokeColor="#35C6F4" android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M38,58V74M54,44V74M70,64V74" />
+    <path android:fillColor="#FFFFFF" android:pathData="M38,51a7,7 0 1,0 0.01,0zM54,37a7,7 0 1,0 0.01,0zM70,57a7,7 0 1,0 0.01,0z" />
+</vector>

@@ -5,7 +5,7 @@ using NAudio.Wave.SampleProviders;
 namespace MiniMixer.Audio;
 
 /// <summary>
-/// Un canal de entrada del mezclador (micrófono, entrada virtual o aplicación).
+/// Un canal de entrada del mezclador (una aplicación).
 ///
 /// Flujo (en el hilo de captura de la fuente, modelo "push"):
 ///   bytes nativos → float → FIFO → estéreo → remuestreo a 48 kHz → DSP (una sola vez)
@@ -130,12 +130,11 @@ public sealed class InputChannel : IDisposable
             Buffer.BlockCopy(_converted, 0, _bytes, 0, byteCount);
             _fifo.AddSamples(_bytes, 0, byteCount);
 
-            bool solo = _engine.SoloActive;
 
             if (!_resampling)
             {
                 int read;
-                while ((read = _chain.Read(_work, 0, _work.Length)) > 0) Emit(read, solo);
+                while ((read = _chain.Read(_work, 0, _work.Length)) > 0) Emit(read);
                 return;
             }
 
@@ -148,15 +147,15 @@ public sealed class InputChannel : IDisposable
                 int want = (int)Math.Min(_work.Length, outSamples);
                 int read = _chain.Read(_work, 0, want);
                 if (read <= 0) break;
-                Emit(read, solo);
+                Emit(read);
                 outSamples -= read;
             }
         }
     }
 
-    private void Emit(int samples, bool solo)
+    private void Emit(int samples)
     {
-        Processor.Process(_work, samples, solo);
+        Processor.Process(_work, samples);
         for (int b = 0; b < _routes.Length; b++)
             if (_routes[b]) _engine.Buses[b].Write(this, _work, samples);
     }

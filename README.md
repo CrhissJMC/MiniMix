@@ -4,14 +4,13 @@
 > **Instalar desde cero (paso a paso):** [INSTALAR.md](INSTALAR.md)
 
 Mezclador de audio ligero para Windows (WPF + NAudio), inspirado en Voicemeeter Potato pero reducido a lo que hace falta en el día a día:
-micrófono con dinámica y EQ, 3 entradas virtuales, **mezclador por aplicación**, 3 salidas físicas (A1–A3) y un micrófono virtual (B1):
+**mezclador por aplicación** y 3 salidas físicas (A1–A3):
 
-- **MixSalidas**: un dispositivo de reproducción virtual que se pone como salida predeterminada de Windows. Cada app que suena en él se captura por separado y va a A1/A2/A3/B1 según sus botones, así puede sonar en varios dispositivos a la vez. Se usa uno de los VAIO de Voicemeeter ya instalados, renombrado a "MixSalidas" (Panel de sonido › dispositivo › Propiedades › nombre). Se ha medido que su captura funciona sin Voicemeeter abierto.
+- **MixSalidas**: un dispositivo de reproducción virtual que se pone como salida predeterminada de Windows. Cada app que suena en él se captura por separado y va a A1/A2/A3 según sus botones, así puede sonar en varios dispositivos a la vez. Se usa uno de los VAIO de Voicemeeter ya instalados, renombrado a "MixSalidas" (Panel de sonido › dispositivo › Propiedades › nombre). Se ha medido que su captura funciona sin Voicemeeter abierto.
 - **Volumen de Windows ↔ fader de MixSalidas**: enlazados en ambos sentidos. Ese volumen no se aplica a lo capturado (medido: igual al 100 % que al 25 %), así que el mixer lo aplica a las apps capturadas. El volumen y el mute por app de Windows sí afectan a la captura (medido), por eso los faders de las apps funcionan también para lo ruteado.
 - **A1–A3**: salidas físicas, cada una en su dispositivo. Por defecto su 100 % equivale a 0 dB (el audio sale tal cual); el tope se ajusta en Configuración.
-- **B1 · MinMix-B1**: se envía a un cable virtual (VB-Cable, "CABLE Input"). En Meet/Discord se elige "CABLE Output", renombrado en Windows a "MinMix-B1". Los VAIO de Voicemeeter no sirven aquí: su lado de grabación solo recibe audio con Voicemeeter abierto.
 
-Todos los faders van en % con curva de audio (50 % ≈ −12 dB respecto al 100 %). La salida lleva un limitador suave en lugar de recorte duro. La interfaz se adapta al ancho de la ventana (3 disposiciones), y las apps se muestran en filas que se pueden minimizar a "nombre + %".
+Todos los faders van en % con curva de audio (50 % ≈ −12 dB respecto al 100 %). La salida lleva un limitador suave en lugar de recorte duro. La interfaz se adapta al ancho de la ventana (2 disposiciones), y las apps se muestran minimizadas como teclas de un Stream Deck (icono, nombre, %, altavoz para silenciar y medidor) o desplegadas en una franja con degradado, como la pantalla del Stream Deck +. En la pestaña **Celular** se enciende el control remoto (ver más abajo). En la pestaña **Temas** se cambian colores, transparencia (Windows 11 22H2 o posterior), bloom, esquinas y el relleno de los huecos del panel. Un clic fuera de los controles pasa de una vista a otra, y la rueda del ratón cambia el volumen (2 % por paso).
 
 Requisitos: Windows 10 2004 (build 19041) o posterior, [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0), x64.
 
@@ -22,13 +21,15 @@ powershell -ExecutionPolicy Bypass -File tools\install.ps1
 El script compila en Release, instala en `%LOCALAPPDATA%\Programs\MiniMixer` (sin administrador) y crea el acceso directo "Mini-Mixer" en el menú Inicio. Si la app está abierta, la cierra antes y la vuelve a abrir. Hay que volver a ejecutarlo después de cada cambio en el código.
 
 Pestaña **Configuración** (se guarda en `%APPDATA%\MiniMixer\settings.json`, junto con los dispositivos elegidos en cada fila y las secciones ocultas):
-- **Nivel máximo de las salidas**: el nivel que entrega A1/A2/A3/B1 con el fader al 100 %, de −40 a +6 dB, con 0 dB (estándar) en el centro de la barra. Es un segundo control interno: el fader nunca lo supera.
+- **Nivel máximo de las salidas**: el nivel que entrega A1/A2/A3 con el fader al 100 %, de −40 a +6 dB, con 0 dB (estándar) en el centro de la barra. Es un segundo control interno: el fader nunca lo supera.
 - **Frecuencia de mezcla**: 44.1 / 48 / 96 / 192 kHz; se aplica al reiniciar. Medido con apps sonando: a 48 kHz ≈ 0.6 % de un núcleo en la bandeja y a 192 kHz ≈ 9 %. Las fuentes (apps, Discord) trabajan a 48 kHz, así que 192 kHz no añade calidad audible.
 - **Iniciar con Windows**.
 
-**Memoria por aplicación**: se guarda el volumen, el mute y el ruteo (A1/A2/A3/B1) de cada app, identificada por su ejecutable (`brave`, `discord`…), en `settings.json › Apps`. Cuando la app vuelve a abrirse se le aplican solos, y si abre sesiones de audio nuevas se igualan a lo que muestra su fila. Los cambios hechos desde el mezclador de volumen de Windows también se recuerdan.
+**Memoria por aplicación**: se guarda el volumen, el mute y el ruteo (A1/A2/A3) de cada app, identificada por su ejecutable (`brave`, `discord`…), en `settings.json › Apps`. Cuando la app vuelve a abrirse se le aplican solos, y si abre sesiones de audio nuevas se igualan a lo que muestra su fila. Los cambios hechos desde el mezclador de volumen de Windows también se recuerdan.
 
-Las salidas A1–A3 tienen el mismo procesado que las entradas (EQ de 3 bandas, HPF/LPF, paneo y brillo), en la sección "HARDWARE OUT · A1 A2 A3".
+La sección "HARDWARE OUT · A1 A2 A3" reúne todo lo de cada salida: dispositivo, volumen, mute y procesado (EQ de 3 bandas, HPF/LPF, paneo y brillo).
+
+No hay tira de micrófono, micrófono virtual ni entradas virtuales (se quitaron en la 1.1.0): en Discord/Meet se elige directamente el micrófono real. El gate, el denoiser y el compresor siguen en el motor (`ChannelProcessor`), desactivados y sin controles en la interfaz.
 
 Rendimiento: `MMDevice.FriendlyName` tarda 35–65 ms por dispositivo, porque el driver recorre todas las propiedades. Por eso los nombres se leen una sola vez (`DeviceCatalog.NameOf`); antes, el sondeo de apps costaba ~33 % de un núcleo.
 
@@ -39,22 +40,40 @@ Funcionamiento en segundo plano:
 - `MiniMixer.exe --exit` cierra limpiamente la instancia en marcha.
 - Con la ventana oculta se pausan los medidores, para consumir lo mínimo.
 
+## Control desde el celular
+
+En **Celular** › «Permitir el control desde el celular» Mini-Mixer atiende en la red local (puerto 8765 o el siguiente libre), con un WebSocket por celular: los cambios viajan en ambos sentidos. Hay dos formas de entrar:
+
+- **App para Android** (`android/`, Kotlin + Compose): el mismo mezclador que en el PC y con su mismo tema. Se instala con un QR (el APK va dentro de Mini-Mixer) y se empareja una sola vez; después encuentra el PC sola por UDP, aunque cambie de dirección.
+- **Navegador**: página web con un QR que lleva la dirección y un token al azar de 128 bits.
+
+Seguridad:
+
+- Apagado de fábrica; sólo atiende direcciones privadas.
+- Emparejar la app: intercambio ECDH P-256 y un código de 6 cifras que debe coincidir en las dos pantallas; hay que aceptarlo en el PC. Cada celular tiene su propia clave, que se puede quitar por separado, y también comprueba la identidad del PC.
+- El token no viaja por la red: el servidor manda un número al azar y el celular responde HMAC-SHA256. Sin autenticarse no se recibe ni se puede enviar nada.
+- «Generar código nuevo» desconecta a los navegadores y anula los QR anteriores.
+- Usa HTTP sin cifrar: quien pueda espiar la red podría ver los volúmenes y los nombres de las apps, y quien pueda alterar el tráfico podría suplantar la página. Está pensado para la red de casa, no para redes públicas.
+
 ## Estructura
 
 ```
+android/                         app para el celular (se compila con tools/build-android.ps1)
 MiniMixer.sln
 src/MiniMixer/
 ├─ MiniMixer.csproj              net8.0-windows, WPF, NAudio 2.2.1, x64
 ├─ App.xaml(.cs)                 arranque y tema
-├─ MainWindow.xaml(.cs)          UI: Hardware Input | Virtual Inputs | Aplicaciones | Hardware Out
-├─ Themes/Dark.xaml              paleta, faders verdes, chips A1/Mute/Solo, ComboBox oscuro
+├─ MainWindow.xaml(.cs)          UI: Hardware Out | MixSalidas, Aplicaciones
+├─ Remote/                      control desde el celular: servidor, emparejamiento, búsqueda, QR y página web
+├─ Theming/                     tema: ajustes, paleta calculada y aplicación en caliente
+├─ Themes/Dark.xaml              estilos (los colores los pone Theming/ según el tema)
 ├─ Controls/
 │  ├─ VuMeter.cs                 medidor estéreo dibujado con OnRender (-60..0 dBFS)
 │  ├─ Knob.cs                    perilla (arrastre vertical, rueda, doble clic = reset)
 │  ├─ PanPad.cs                  pad XY "Intellipan"
 │  └─ FaderBehavior.cs           doble clic / rueda en los faders
 ├─ Audio/
-│  ├─ AudioEngine.cs             motor: lista de canales + buses, estado de Solo
+│  ├─ AudioEngine.cs             motor: lista de canales + buses
 │  ├─ InputChannel.cs            fuente → conversión → remuestreo → DSP → buses
 │  ├─ OutputBus.cs               bus A1..An: FIFO por canal + mezcla en el hilo de WasapiOut
 │  ├─ ChannelProcessor.cs        Gate → Denoiser → EQ → Compresor → Ganancia/Paneo → Medidor
@@ -63,7 +82,7 @@ src/MiniMixer/
 │  ├─ DeviceCatalog.cs           enumeración de endpoints WASAPI
 │  ├─ Dsp/Biquad.cs              filtros RBJ (shelf, peaking, HPF, LPF)
 │  ├─ Dsp/Equalizer.cs           EQ 3 bandas + HPF/LPF
-│  ├─ Sources/                   IAudioSource, captura de dispositivo/loopback, captura por proceso
+│  ├─ Sources/                   IAudioSource, captura por proceso
 │  └─ Interop/                   COM: ActivateAudioInterfaceAsync, IAudioClient, IAudioCaptureClient
 ├─ Sessions/AudioSessionService.cs   Audio Session Manager de Windows (apps con audio)
 └─ ViewModels/                   MVVM sin dependencias externas
@@ -74,17 +93,15 @@ src/MiniMixer/
 Formato interno fijo: **48 kHz · estéreo · float32**.
 
 ```
-Mic (WasapiCapture) ───────┐
-Virtual 1..3 (captura o    ├─► InputChannel ─► ChannelProcessor (DSP, una vez) ─┬─► FIFO ─► OutputBus A1 ─► WasapiOut (altavoces)
-   loopback de un device)  │                                                    ├─► FIFO ─► OutputBus A2 ─► WasapiOut (auriculares)
-App X (Process Loopback) ──┘                                                    └─► FIFO ─► OutputBus A3 ─► WasapiOut (...)
+App X (Process Loopback) ────► InputChannel ─► ChannelProcessor (DSP, una vez) ─┬─► FIFO ─► OutputBus A1 ─► WasapiOut (altavoces)
+                                                                                ├─► FIFO ─► OutputBus A2 ─► WasapiOut (auriculares)
+                                                                                └─► FIFO ─► OutputBus A3 ─► WasapiOut (...)
 ```
 
 - **Push en la captura, pull en la salida.** Cada fuente entrega bloques en su propio hilo. El canal convierte, remuestrea (WDL) si hace falta y aplica el DSP **una sola vez**; luego copia el resultado a la FIFO de cada bus al que está ruteado.
 - **Cada bus lleva su propio reloj.** El hilo de `WasapiOut` de cada bus suma las FIFOs, aplica fader/mute y mide. Así un canal puede sonar a la vez en varios dispositivos.
 - **Deriva de reloj.** Dos tarjetas nunca van exactamente a 48 000 Hz. Aquí se resuelve de forma simple: 20 ms de pre-buffer y, si una FIFO pasa de 150 ms, se vacía (un clic breve cada mucho tiempo). La mejora natural es un remuestreo adaptativo (ajustar la relación ±0.1 % según el nivel de la FIFO).
 - **Sin asignaciones en el hilo de audio**: los buffers se reutilizan y los parámetros que escribe la UI se leen una vez por bloque. Los coeficientes del EQ se recalculan en el hilo de audio cuando cambian.
-- **Solo**: si algún canal tiene Solo, `AudioEngine.SoloActive` silencia los demás dentro de su `ChannelProcessor`.
 
 ### DSP por canal
 
@@ -147,13 +164,6 @@ Al activar A1..A3 en una app se crea un `InputChannel` con esa fuente; al desact
 **Importante: audio duplicado.** La captura no "roba" el audio: la app sigue sonando en su dispositivo original. Para que sólo suene a través del mezclador, en *Configuración → Sistema → Sonido → Mezclador de volumen* asigna a esa app una salida que no escuches (p. ej. "CABLE Input" de VB-Cable o una salida sin usar). La captura por proceso es independiente del endpoint, así que Mini-Mixer la seguirá recibiendo. Esto se puede automatizar con la interfaz no documentada `IAudioPolicyConfigFactory::SetPersistedDefaultAudioEndpoint` (la que usan EarTrumpet y SoundSwitch). Su GUID cambia según la build de Windows, por eso queda fuera de esta base.
 
 > Pendiente de comprobar en tu máquina: si silenciar la sesión de la app en Windows también silencia lo capturado por loopback de proceso. Con el enfoque de "salida muda" descrito arriba no hace falta silenciarla.
-
-## Entradas virtuales
-
-Crear un dispositivo de audio virtual nuevo (como "Voicemeeter Input") **requiere un driver de kernel firmado**, que queda fuera del alcance de una app .NET. Cada "Virtual Input" de Mini-Mixer puede tomar:
-
-- cualquier dispositivo de grabación, por ejemplo **"CABLE Output" de VB-Audio Cable** (gratuito). Las apps envían a "CABLE Input" y Mini-Mixer lo recibe aquí;
-- o el **loopback de cualquier salida** ("Loopback · Altavoces..."). Si esa salida es también la de un bus, la tira avisa de la realimentación.
 
 ## Limitaciones conocidas / siguientes pasos
 

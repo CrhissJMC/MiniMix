@@ -113,10 +113,13 @@ public sealed class AudioSessionService
         {
             try
             {
-                using var p = Process.GetProcessById((int)pid);
-                try { name = p.MainModule?.FileVersionInfo.FileDescription; }
-                catch { /* acceso denegado a procesos elevados */ }
-                if (string.IsNullOrWhiteSpace(name)) name = p.ProcessName;
+                string? path = Services.ProcessInfo.GetPath(pid);
+                if (System.IO.File.Exists(path)) name = FileVersionInfo.GetVersionInfo(path).FileDescription?.Trim();
+                if (string.IsNullOrWhiteSpace(name))
+                {
+                    using var p = Process.GetProcessById((int)pid);
+                    name = p.ProcessName;
+                }
             }
             catch { name = $"PID {pid}"; }
         }

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#12151c">
+<title>Mini-Mixer</title>
+<style>
+:root{--accent:#35c6f4;--on:#10181e;--g1:#12b5b0;--g2:#9b3fe6;--bg:#12151c;--panel:#1d2129;--line:#3a3f48;--text:#d2dae0;--dim:#a0a7ad;--bloom:.35;--r:12px}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:var(--bg);color:var(--text);font:15px/1.35 system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{max-width:720px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) 12px calc(84px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+button:focus-visible,[role=slider]:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+h1{font-size:18px;color:var(--accent);letter-spacing:.02em}
+#live{font-size:12px;color:var(--dim);display:flex;align-items:center;gap:6px}
+#live i{width:8px;height:8px;border-radius:50%;background:#e2b03c}
+#live.on i{background:#4cd08a}
+h2{font-size:12px;letter-spacing:.06em;color:var(--dim);margin:18px 2px 8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:10px}
+.name{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pct{font-weight:700;font-size:18px;min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+.warn{font-size:12px;margin-top:6px}
+.warn:empty{display:none}
+
+/* Volumen: arrastre horizontal relativo (tocar no hace saltar el volumen) */
+.sl{position:relative;flex:1;height:44px;touch-action:pan-y;cursor:pointer}
+.sl b{position:absolute;left:0;right:0;top:17px;height:10px;border-radius:5px;background:color-mix(in srgb,var(--text) 18%,transparent);overflow:hidden}
+.sl b::before{content:"";position:absolute;inset:0;width:var(--v);background:var(--accent)}
+.sl s{position:absolute;top:10px;width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--accent);left:calc(var(--v)*1);transform:translateX(calc(var(--n)*-24px));box-shadow:0 0 calc(var(--bloom)*18px) var(--accent)}
+.meter{height:4px;border-radius:2px;background:color-mix(in srgb,var(--text) 14%,transparent);overflow:hidden}
+.meter::before{content:"";display:block;height:100%;background:currentColor;transform-origin:left;transform:scaleX(var(--m,0))}
+.card .meter{color:var(--accent)}
+
+.mute{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;flex:none}
+.mute svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mute .x{display:none}
+.mute[aria-pressed=true]{background:#d04848;color:#fff}
+.mute[aria-pressed=true] .x{display:block}
+.mute[aria-pressed=true] .w{display:none}
+.chips{display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap}
+.chips span{font-size:12px;color:var(--dim)}
+.chip{min-width:54px;height:36px;border-radius:9px;border:1px solid var(--line);font-weight:600;padding:0 12px}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+
+/* Teclas */
+#keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;background:color-mix(in srgb,var(--bg) 65%,#000);border:1px solid var(--line);border-radius:calc(var(--r) + 6px);padding:12px}
+.light #keys{background:color-mix(in srgb,var(--bg) 90%,#000)}
+.key{min-height:112px;border-radius:var(--r);border:2px solid #ffffff40;color:#fff;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-width:0;box-shadow:0 0 calc(var(--bloom)*20px) color-mix(in srgb,var(--accent) calc(var(--bloom)*100%),transparent)}
+.key.open{border-color:var(--accent)}
+.key.muted{border-color:#d04848}
+.key.muted .ico{opacity:.4}
+.ico{width:42px;height:42px;flex:none;display:grid;place-items:center}
+.ico .x{display:none}
+.ico img{width:100%;height:100%;object-fit:contain}
+.ico svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.key .t{font-size:11px;line-height:1.15;font-weight:600;width:100%;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-align:center}
+.key .f{display:flex;align-items:center;gap:6px;width:100%;font-size:12px;font-weight:700}
+.key .bar{flex:1;height:4px;border-radius:2px;background:#ffffff50;overflow:hidden}
+.key .bar::before{content:"";display:block;height:100%;background:#fff;width:var(--v)}
+
+/* App abierta: la franja del Stream Deck */
+.strip{background:linear-gradient(90deg,var(--g1),var(--g2));color:#fff;border-radius:var(--r);padding:12px;margin-top:10px;box-shadow:0 0 calc(var(--bloom)*30px) var(--g2)}
+.strip .sl b{background:#ffffff50}
+.strip .sl b::before{background:#fff}
+.strip .sl s{border-color:#fff}
+.strip .meter{background:#ffffff38}
+.strip .chip{border-color:#ffffff90}
+.strip .chip[aria-pressed=true]{background:#fff;color:#1b2230;border-color:#fff}
+.close{width:40px;height:40px;font-size:20px}
+
+select{width:100%;height:42px;border-radius:9px;background:var(--bg);border:1px solid var(--line);padding:0 10px;margin:8px 0 2px}
+details{margin-top:8px}
+summary{padding:8px 0;font-weight:600;color:var(--dim);cursor:pointer}
+.eq{display:grid;grid-template-columns:64px 1fr 62px;align-items:center;gap:10px;font-size:13px}
+.eq output{text-align:right;font-variant-numeric:tabular-nums}
+.reset{border:1px solid var(--line);border-radius:9px;height:38px;padding:0 14px;margin-top:6px}
+
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;height:58px;font-weight:600;color:var(--dim);border-top:3px solid transparent}
+nav button[aria-selected=true]{color:var(--accent);border-color:var(--accent)}
+#cover{position:fixed;inset:0;background:var(--bg);display:grid;place-content:center;text-align:center;padding:30px;gap:10px;z-index:5}
+#cover p{max-width:320px;color:var(--dim)}
+.off main{opacity:.45;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){.meter::before{transition:transform .08s linear}}
+</style>
+</head>
+<body>
+<header><h1>MINI-MIXER</h1><div id="live" role="status"><i></i><span>Conectando…</span></div></header>
+<main>
+  <section id="p-apps">
+    <div class="card" id="mix"></div>
+    <h2>APLICACIONES</h2>
+    <div id="keys"></div>
+    <div id="strips"></div>
+  </section>
+  <section id="p-out" hidden></section>
+</main>
+<nav role="tablist">
+  <button role="tab" aria-selected="true" data-p="p-apps">Aplicaciones</button>
+  <button role="tab" aria-selected="false" data-p="p-out">Salidas</button>
+</nav>
+<div id="cover"><h1>MINI-MIXER</h1><p id="msg">Conectando con el PC…</p></div>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9.5l5 5M22 9.5l-5 5"/></svg>';
+
+// ---------- Token: llega en el QR tras '#', se guarda en este celular ----------
+const store = { get(){ try { return localStorage.getItem('mm-token'); } catch { return null; } },
+                set(v){ try { v ? localStorage.setItem('mm-token', v) : localStorage.removeItem('mm-token'); } catch {} } };
+let token;
+function readToken(){ const m = location.hash.match(/t=([\w-]+)/); if (m) store.set(m[1]); token = m ? m[1] : store.get(); }
+readToken();
+
+// ---------- HMAC-SHA256 (crypto.subtle sólo existe con https) ----------
+const K = [], H0 = [];
+for (let n = 2; K.length < 64; n++) {
+  let prime = true; for (let d = 2; d * d <= n; d++) if (n % d === 0) { prime = false; break; }
+  if (!prime) continue;
+  if (H0.length < 8) H0.push((Math.sqrt(n) % 1) * 2 ** 32 | 0);
+  K.push((Math.cbrt(n) % 1) * 2 ** 32 | 0);
+}
+function sha256(bytes) {
+  const len = bytes.length, total = (len + 9 + 63 >> 6) << 6, b = new Uint8Array(total), dv = new DataView(b.buffer);
+  b.set(bytes); b[len] = 0x80; dv.setUint32(total - 4, len * 8);
+  const h = H0.slice(), w = new Int32Array(64), rot = (x, n) => x >>> n | x << 32 - n;
+  for (let o = 0; o < total; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getInt32(o + i * 4);
+    for (let i = 16; i < 64; i++) {
+      const a = w[i - 15], c = w[i - 2];
+      w[i] = w[i - 16] + (rot(a, 7) ^ rot(a, 18) ^ a >>> 3) + w[i - 7] + (rot(c, 17) ^ rot(c, 19) ^ c >>> 10);
+    }
+    let [a, bb, c, d, e, f, g, hh] = h;
+    for (let i = 0; i < 64; i++) {
+      const t1 = hh + (rot(e, 6) ^ rot(e, 11) ^ rot(e, 25)) + (e & f ^ ~e & g) + K[i] + w[i] | 0;
+      const t2 = (rot(a, 2) ^ rot(a, 13) ^ rot(a, 22)) + (a & bb ^ a & c ^ bb & c) | 0;
+      hh = g; g = f; f = e; e = d + t1 | 0; d = c; c = bb; bb = a; a = t1 + t2 | 0;
+    }
+    [a, bb, c, d, e, f, g, hh].forEach((x, i) => h[i] = h[i] + x | 0);
+  }
+  const out = new Uint8Array(32), od = new DataView(out.buffer); h.forEach((x, i) => od.setInt32(i * 4, x)); return out;
+}
+function hmac(key, msg) {
+  const enc = new TextEncoder(), k = enc.encode(key), m = enc.encode(msg), pad = v => { const p = new Uint8Array(64).fill(v); k.forEach((x, i) => p[i] ^= x); return p; };
+  const join = (a, b) => { const r = new Uint8Array(a.length + b.length); r.set(a); r.set(b, a.length); return r; };
+  return [...sha256(join(pad(0x5c), sha256(join(pad(0x36), m))))].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+
+// ---------- Conexión ----------
+let ws, version, retry = 0, retryTimer, denied = false;
+function cover(text) { $('#cover').hidden = !text; if (text) $('#msg').textContent = text; }
+function live(on, text) { $('#live').className = on ? 'on' : ''; $('#live span').textContent = text; document.body.classList.toggle('off', !on); }
+function deviceName() { const u = navigator.userAgent; return /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? (/Mobile/.test(u) ? 'Celular Android' : 'Tablet Android') : 'Navegador'; }
+function connect() {
+  clearTimeout(retryTimer);
+  if (ws && ws.readyState < 2) return;
+  if (!token) { cover('Escanea el código QR de la pestaña «Celular» de Mini-Mixer en tu PC.'); return; }
+  denied = false;
+  const s = ws = new WebSocket('ws://' + location.host + '/ws');
+  s.onmessage = e => {
+    if (s !== ws) return;
+    const m = JSON.parse(e.data);
+    if (m.t === 'hello') {
+      if (version && version !== m.v) return location.reload(); // Mini-Mixer se actualizó
+      version = m.v;
+      s.send(JSON.stringify({ t: 'auth', mac: hmac(token, m.nonce), name: deviceName() }));
+    }
+    else if (m.t === 'denied') { denied = true; store.set(null); token = null; cover('Este código ya no es válido. Vuelve a escanear el QR de la pestaña «Celular» de Mini-Mixer.'); }
+    else if (m.t === 'icon') { icons[m.id] = 'data:image/png;base64,' + m.d; paintIcon(m.id); }
+    else if (m.t === 'm') meters(m.v);
+    else if (m.t === 'state') { retry = 0; cover(''); live(true, 'En vivo'); render(m); }
+  };
+  s.onclose = () => {
+    if (s !== ws || denied) return;
+    live(false, 'Reconectando…');
+    if (retry >= 3) $('#msg').textContent = 'No encuentro el PC. Comprueba que Mini-Mixer está abierto y que el celular usa el mismo Wi-Fi.';
+    retryTimer = setTimeout(connect, Math.min(5000, 500 * 2 ** retry++));
+  };
+}
+setInterval(() => { if (ws && ws.readyState === 1) ws.send('{"t":"ping"}'); }, 5000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !denied) { retry = 0; connect(); } });
+addEventListener('hashchange', () => { readToken(); const old = ws; ws = null; if (old) old.close(); connect(); });
+
+// ---------- Órdenes: al arrastrar, como mucho una cada 40 ms por control ----------
+const queue = new Map(), touched = new Map(); let flushing = 0, settle;
+function set(id, p, v, i) {
+  const key = id + p + (i ?? '');
+  touched.set(key, performance.now());
+  queue.set(key, i === undefined ? { t: 'set', id, p, v } : { t: 'set', id, p, v, i });
+  clearTimeout(settle); settle = setTimeout(() => last && render(last), 400); // al soltar, mostrar lo que de verdad quedó en el PC
+  if (!flushing) { flush(); flushing = setInterval(() => queue.size ? flush() : (clearInterval(flushing), flushing = 0), 40); }
+}
+function flush() { if (ws && ws.readyState === 1) for (const m of queue.values()) ws.send(JSON.stringify(m)); queue.clear(); }
+// Recién tocado aquí: no aceptar todavía el valor del PC (sería el anterior y haría saltar el control)
+const busy = (id, p, i) => performance.now() - (touched.get(id + p + (i ?? '')) ?? -1e9) < 350;
+
+// ---------- Piezas ----------
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function slider(id, p, label, min, max, def, onShow) {
+  const e = el('div', 'sl'); e.append(el('b'), el('s')); e.tabIndex = 0;
+  e.setAttribute('role', 'slider'); e.setAttribute('aria-label', label); e.setAttribute('aria-valuemin', min); e.setAttribute('aria-valuemax', max);
+  let value = null, start, dragging = false, lastTap = 0;
+  const show = v => { value = v; const n = (v - min) / (max - min); e.style.setProperty('--n', n); e.style.setProperty('--v', n * 100 + '%'); e.setAttribute('aria-valuenow', Math.round(v * 100) / 100); onShow?.(v); };
+  const user = v => { v = Math.min(max, Math.max(min, v)); if (v === value) return; show(v); set(id, p, Math.round(v * 100) / 100); };
+  e.onpointerdown = ev => { start = { x: ev.clientX, v: value }; dragging = true; e.setPointerCapture(ev.pointerId); };
+  e.onpointermove = ev => { if (dragging) user(start.v + (ev.clientX - start.x) / (e.clientWidth - 24) * (max - min)); };
+  e.onpointerup = ev => {
+    if (def !== undefined && Math.abs(ev.clientX - start.x) < 6) { const now = performance.now(); if (now - lastTap < 350) user(def); lastTap = now; }
+    dragging = false;
+  };
+  e.onpointercancel = () => { dragging = false; };
+  e.onkeydown = ev => { const k = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[ev.key]; if (k) { ev.preventDefault(); user(value + k * (max - min) / 50); } };
+  e.sync = v => { if (!dragging && !busy(id, p) && v !== value) show(v); };
+  return e;
+}
+function toggle(cls, html, send) {
+  const b = el('button', cls); b.innerHTML = html; let on = false; b.setAttribute('aria-pressed', false);
+  b.show = v => { on = v; b.setAttribute('aria-pressed', v); b.onshow?.(v); };
+  b.onclick = () => { b.show(!on); send(on); };
+  return b;
+}
+function muteButton(id) { const b = toggle('mute', SPEAKER, v => set(id, 'mute', v)); b.sync = v => { if (!busy(id, 'mute')) b.show(v); }; b.setAttribute('aria-label', 'Silenciar'); return b; }
+function chips(id, names, label) {
+  const box = el('div', 'chips'); if (label) box.append(el('span', '', label));
+  const list = names.map((n, i) => { const b = toggle('chip', '', v => set(id, 'route', v, i)); b.textContent = n; box.append(b); return b; });
+  box.sync = values => list.forEach((b, i) => { if (!busy(id, 'route', i)) b.show(!!values[i]); });
+  return box;
+}
+function volume(id, head, ...extra) { // fila común: cabecera con %, altavoz + barra y medidor
+  const pct = el('div', 'pct'), top = el('div', 'row'); top.append(...head, pct, ...extra);
+  const mute = muteButton(id), sl = slider(id, 'gain', 'Volumen', 0, 100, undefined, v => pct.textContent = Math.round(v) + '%');
+  const mid = el('div', 'row'); mid.append(mute, sl);
+  const meter = el('div', 'meter'); meter.dataset.m = id;
+  const warn = el('div', 'warn');
+  return { nodes: [top, mid, meter, warn], sync(s) { mute.sync(s.mute); sl.sync(s.gain); warn.textContent = s.status ? '⚠ ' + s.status : ''; } };
+}
+
+// ---------- Pantalla ----------
+const icons = {}, open = new Set(), views = {}; let last;
+function paintIcon(id) { document.querySelectorAll('.ico').forEach(e => { if (e.dataset.i !== id || !icons[id]) return; const g = new Image(); g.alt = ''; g.src = icons[id]; e.replaceChildren(g); }); }
+function iconBox(id) { const e = el('div', 'ico'); e.dataset.i = id; e.innerHTML = SPEAKER; if (icons[id]) queueMicrotask(() => paintIcon(id)); return e; }
+function applyTheme(t) {
+  const s = document.documentElement.style, v = { accent: t.accent, on: t.onAccent, g1: t.g1, g2: t.g2, bg: t.bg, panel: t.panel, line: t.line, text: t.text, dim: t.dim, bloom: t.bloom, r: t.radius + 'px' };
+  for (const k in v) s.setProperty('--' + k, v[k]);
+  document.body.classList.toggle('light', t.light); $('meta[name=theme-color]').content = t.bg;
+}
+function buildMix(names) {
+  const v = volume('mix', [el('div', 'name', 'MixSalidas · volumen general')]), c = chips('mix', names, 'Apps nuevas →');
+  $('#mix').replaceChildren(...v.nodes, c);
+  return { sync(s) { v.sync(s); c.sync(s.routes); } };
+}
+function buildKey(a) {
+  const k = el('button', 'key'), t = el('div', 't'), f = el('div', 'f'), bar = el('div', 'bar'), n = el('span');
+  f.append(bar, n); k.append(iconBox(a.id), t, f);
+  k.onclick = () => { open.has(a.id) ? open.delete(a.id) : open.add(a.id); render(last); };
+  k.sync = s => {
+    t.textContent = s.title; n.textContent = s.mute ? 'Mute' : Math.round(s.gain) + '%'; bar.style.setProperty('--v', s.gain + '%');
+    k.style.background = `linear-gradient(160deg,${s.key[0]},${s.key[1]})`;
+    k.className = 'key' + (open.has(s.id) ? ' open' : '') + (s.mute ? ' muted' : ''); k.setAttribute('aria-expanded', open.has(s.id));
+  };
+  return k;
+}
+function buildStrip(a, names) {
+  const e = el('div', 'strip'), x = el('button', 'close', '✕'), name = el('div', 'name'); x.setAttribute('aria-label', 'Minimizar');
+  x.onclick = () => { open.delete(a.id); render(last); };
+  const v = volume(a.id, [iconBox(a.id), name], x), c = chips(a.id, names); c.hidden = !a.canRoute;
+  e.append(...v.nodes, c);
+  e.sync = s => { name.textContent = s.title; v.sync(s); c.sync(s.routes); };
+  return e;
+}
+const EQ = [['low', 'Bass', -12, 12, 0, v => v.toFixed(1) + ' dB'], ['mid', 'Mid', -12, 12, 0, v => v.toFixed(1) + ' dB'], ['high', 'Treble', -12, 12, 0, v => v.toFixed(1) + ' dB'],
+  ['hpf', 'HPF', 20, 500, 20, v => Math.round(v) + ' Hz'], ['lpf', 'LPF', 2, 20, 20, v => v.toFixed(1) + ' kHz'],
+  ['pan', 'Paneo', -1, 1, 0, v => Math.abs(v) < .01 ? 'centro' : (v < 0 ? 'L ' : 'R ') + Math.round(Math.abs(v) * 100)], ['pad', 'Brillo', -1, 1, 0, v => Math.round(v * 100) + ' %']];
+function buildBus(b) {
+  const e = el('div', 'card'), title = el('div', 'name', b.title), v = volume(b.id, [title]), sel = el('select'); title.style.color = 'var(--accent)';
+  sel.setAttribute('aria-label', 'Dispositivo de ' + b.title);
+  b.devices.forEach((d, i) => sel.append(new Option(d, i))); sel.onchange = () => set(b.id, 'device', +sel.value);
+  const d = el('details'), sliders = {}; d.append(el('summary', '', 'Ecualizador, filtros y paneo'));
+  for (const [p, label, min, max, def, fmt] of EQ) {
+    const r = el('div', 'eq'), o = el('output'); sliders[p] = slider(b.id, p, label, min, max, def, x => o.textContent = fmt(x)); r.append(el('span', '', label), sliders[p], o); d.append(r);
+  }
+  const reset = el('button', 'reset', 'Restablecer'); reset.onclick = () => EQ.forEach(q => { touched.delete(b.id + q[0]); sliders[q[0]].sync(q[4]); set(b.id, q[0], q[4]); }); d.append(reset);
+  e.append(v.nodes[0], sel, ...v.nodes.slice(1), d);
+  e.sync = s => { v.sync(s); if (!busy(b.id, 'device') && document.activeElement !== sel) sel.value = s.device; for (const p in sliders) sliders[p].sync(s[p]); };
+  return e;
+}
+// Lista por id: crea, ordena y quita sólo lo necesario (reconstruir cortaría un arrastre a medias)
+function list(box, prefix, items, build) {
+  const keep = new Set(items.map(i => prefix + i.id));
+  [...box.children].forEach(c => { if (!keep.has(c.dataset.k)) { c.remove(); delete views[c.dataset.k]; } });
+  items.forEach((it, n) => { const k = prefix + it.id; let v = views[k]; if (!v) { v = views[k] = build(it); v.dataset.k = k; } if (box.children[n] !== v) box.insertBefore(v, box.children[n] ?? null); v.sync(it); });
+}
+function render(s) {
+  last = s; applyTheme(s.theme);
+  (views.mix ??= buildMix(s.mix.names)).sync(s.mix);
+  for (const id of open) if (!s.apps.some(a => a.id === id)) open.delete(id);
+  list($('#keys'), 'k', s.apps, buildKey);
+  list($('#strips'), 's', s.apps.filter(a => open.has(a.id)), a => buildStrip(a, s.mix.names));
+  list($('#p-out'), 'b', s.buses, buildBus);
+}
+function meters(v) { document.querySelectorAll('[data-m]').forEach(e => e.style.setProperty('--m', v[e.dataset.m] ?? 0)); }
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(o => { o.setAttribute('aria-selected', o === b); $('#' + o.dataset.p).hidden = o !== b; }); scrollTo(0, 0);
+});
+connect();
+</script>
+</body>
+</html>

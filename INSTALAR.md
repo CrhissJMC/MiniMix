@@ -16,17 +16,16 @@ Tiempo aproximado: 15 minutos.
    - Deja marcado **"Iniciar Mini-Mixer con Windows"**.
 4. No necesitas instalar .NET: ya va incluido.
 
-## 2. Instalar los dispositivos virtuales (una sola vez)
+## 2. Instalar el dispositivo virtual (una sola vez)
 
-Mini-Mixer usa dos dispositivos de audio virtuales que hay que instalar aparte (son gratis):
+Mini-Mixer usa un dispositivo de audio virtual que hay que instalar aparte (es gratis):
 
 | Para qué | Programa | Descarga |
 |---|---|---|
 | **MixSalidas**: la salida de Windows por la que pasan todas las apps | **Voicemeeter Potato** (aporta "Voicemeeter In 1…5") | https://vb-audio.com/Voicemeeter/potato.htm |
-| **MinMix-B1**: el micrófono virtual para Discord, Meet, etc. | **VB-Audio Virtual Cable** | https://vb-audio.com/Cable/ |
 
-- Instala los dos y **reinicia el PC**.
-- **No hace falta abrir Voicemeeter**: solo se usan sus dispositivos. Mini-Mixer lo sustituye.
+- Instálalo y **reinicia el PC**.
+- **No hace falta abrir Voicemeeter**: solo se usa su dispositivo. Mini-Mixer lo sustituye.
 
 ## 3. Configurar Windows (una sola vez)
 
@@ -37,33 +36,40 @@ Abre el panel de sonido clásico: tecla **Windows + R**, escribe `mmsys.cpl` y p
 2. Selecciona **MixSalidas** › **Establecer como predeterminado**.
 
 **Pestaña Grabación**
-3. Doble clic en **CABLE Output** › cambia el nombre a **`MinMix-B1`** › Aceptar.
-4. Deja tu micrófono real como dispositivo predeterminado (no MinMix-B1).
+3. Deja tu micrófono real como dispositivo predeterminado.
 
 ## 4. Configurar Mini-Mixer (una sola vez)
 
 Abre Mini-Mixer desde el menú Inicio.
 
 1. **MIXSALIDAS**: debe mostrar "MixSalidas" y el mensaje "✓ Es la salida predeterminada de Windows". Si no, elígelo en la lista.
-2. **SALIDAS FÍSICAS**: en **A1** elige tus altavoces; en **A2** y **A3**, otros dispositivos si los usas (por ejemplo auriculares).
-3. **MICRÓFONO VIRTUAL (B1 · MinMix-B1)**: debe tener **CABLE Input**.
-4. **MICRÓFONO** (izquierda): elige tu micrófono real y deja encendido **B1**.
-5. Pestaña **Configuración**: nivel máximo de cada salida, frecuencia de mezcla (48 kHz recomendado) e inicio con Windows.
+2. **HARDWARE OUT · A1 A2 A3**: en la lista que hay bajo **A1** elige tus altavoces; en **A2** y **A3**, otros dispositivos si los usas (por ejemplo auriculares).
+3. Pestaña **Configuración**: nivel máximo de cada salida, frecuencia de mezcla (48 kHz recomendado) e inicio con Windows.
 
 Todo esto se guarda solo: no hay que volver a hacerlo.
 
 ## 5. En Discord, Meet, OBS…
 
-- **Micrófono / dispositivo de entrada**: **MinMix-B1** (en Discord aparece como "VB-Audio Virtual Cable – MinMix-B1").
+- **Micrófono / dispositivo de entrada**: tu micrófono real (Mini-Mixer no lo toca).
 - **Salida**: "Predeterminado" (que es MixSalidas).
 
 ## 6. Uso diario
 
 - Al encender el PC, Mini-Mixer arranca solo y **abre su ventana** (espera a que el audio de Windows esté listo). Si prefieres que se quede solo en la bandeja con un aviso: Configuración › Inicio.
-- La **X** solo oculta la ventana: Mini-Mixer sigue funcionando en la **bandeja del sistema** (icono de tres faders verdes, junto al reloj; si no lo ves, está dentro de la flecha **^**).
+- La **X** solo oculta la ventana: Mini-Mixer sigue funcionando en la **bandeja del sistema** (icono de tres faders, junto al reloj; si no lo ves, está dentro de la flecha **^**).
 - **Clic** en el icono: abre la ventana. **Clic derecho**: Iniciar con Windows / **Salir**.
-- Cada aplicación recuerda su **volumen, mute y salidas (A1/A2/A3/B1)** de la última vez.
+- Cada aplicación recuerda su **volumen, mute y salidas (A1/A2/A3)** de la última vez.
 - Cambiar el volumen de Windows (icono del altavoz) mueve el fader de MixSalidas, y al revés.
+
+### Manejarlo desde el celular
+
+1. En la pestaña **Celular** del PC, marca **Permitir el control desde el celular**. Si Windows pregunta por la red, elige **Permitir**.
+2. Con el celular (Android 8 o posterior) en el mismo Wi-Fi, escanea el QR de **App para Android**, descarga `Mini-Mixer.apk` y ábrelo. Android pedirá permiso para instalar desde el navegador: acéptalo.
+3. Abre la app y toca tu PC. En el PC sale un aviso: si muestra el mismo número que el celular, pulsa **Permitir**.
+
+Se hace una sola vez: después basta con abrir la app, aunque la ventana de Mini-Mixer esté cerrada en la bandeja. Para quitarle el acceso a un celular, **Celular** › **Quitar**.
+
+Sin instalar nada (o desde un iPhone) sirve el otro QR, que abre el control en el navegador.
 
 ## 7. Guardar y recuperar tu configuración
 
@@ -82,7 +88,7 @@ En otro PC, los dispositivos tienen otros identificadores, así que habrá que e
 |---|---|
 | No se oye nada de las apps | MixSalidas debe ser la salida predeterminada de Windows y **A1** debe tener tus altavoces. En la fila de la app, al menos un botón A1/A2/A3 encendido. |
 | Una app se oye **doble** | Esa app está sonando directamente en tus altavoces y además por Mini-Mixer. En Windows › Sonido › Mezclador de volumen, pon su salida en "Predeterminado" o MixSalidas. |
-| En Discord no me oyen | Micrófono de Discord = **MinMix-B1**; en Mini-Mixer, tira del micrófono con **B1** encendido y fila B1 con **CABLE Input**. |
+| En Discord no me oyen | En los ajustes de voz de Discord elige tu micrófono real. **MinMix-B1** (de versiones anteriores a la 1.1.0) ya no se usa. |
 | No arranca con Windows | Administrador de tareas › Aplicaciones de arranque › **Mini-Mixer** › Habilitar. O en Mini-Mixer › Configuración › "Iniciar Mini-Mixer al encender el PC". Qué pasó en cada arranque: `%APPDATA%\MiniMixer\mini-mixer.log`. |
 | La app consume mucha CPU | Configuración › Frecuencia de mezcla › **48 kHz**. |
 

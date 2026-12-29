@@ -1,6 +1,7 @@
 ﻿# Genera los archivos para publicar una versión en dist\:
 #   - MiniMixer.exe              → portable, un solo archivo, .NET incluido (no hay que instalar nada)
 #   - MiniMixer-Setup-<ver>.exe  → instalador (necesita Inno Setup 6: winget install JRSoftware.InnoSetup)
+#   - Mini-Mixer.apk             → app para Android (se compila antes con tools\build-android.ps1)
 #
 # Uso: powershell -ExecutionPolicy Bypass -File tools\build-release.ps1
 $ErrorActionPreference = 'Stop'
@@ -14,6 +15,10 @@ if (-not (Test-Path $dotnet)) { $dotnet = 'dotnet' }
 
 $version = ([xml](Get-Content $project)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
 Write-Host "Versión: $version"
+
+# La app de Android va dentro de MiniMixer.exe y también como descarga aparte
+$apk = Join-Path $root 'src\MiniMixer\Remote\MiniMixer.apk'
+if (-not (Test-Path $apk)) { throw 'Falta la app de Android. Ejecuta antes tools\build-android.ps1' }
 
 if (Test-Path $dist) { Remove-Item $dist -Recurse -Force }
 
@@ -38,5 +43,6 @@ else {
 }
 
 Remove-Item $stage -Recurse -Force
+Copy-Item $apk (Join-Path $dist 'Mini-Mixer.apk')
 Write-Host "`nListo en $dist :"
 Get-ChildItem $dist | ForEach-Object { '  {0}  ({1:0.0} MB)' -f $_.Name, ($_.Length / 1MB) }

@@ -1,3 +1,4 @@
+using System.Windows.Media;
 using System.Windows.Threading;
 using MiniMixer.Audio;
 using MiniMixer.Audio.Sources;
@@ -11,7 +12,7 @@ namespace MiniMixer.ViewModels;
 /// Fila de aplicación.
 ///  - Volumen % / Mute → ISimpleAudioVolume de TODAS las sesiones del proceso (es el mismo control que el
 ///    mezclador de volumen de Windows; afecta también a lo que se captura y se envía a los buses).
-///  - A1 / A2 / A3 / B1 → captura por proceso (Process Loopback) enviada a los buses elegidos.
+///  - A1 / A2 / A3 → captura por proceso (Process Loopback) enviada a los buses elegidos.
 ///  - El volumen maestro de MixSalidas (= volumen de Windows) se aplica a la captura.
 /// </summary>
 public sealed class AppStripViewModel : StripViewModelBase, IDisposable
@@ -56,7 +57,8 @@ public sealed class AppStripViewModel : StripViewModelBase, IDisposable
         bool useDefaults = PlaysOnMixSalidas && !IsSystemSounds;
         for (int i = 0; i < engine.Buses.Count; i++)
         {
-            bool initial = memory != null && memory.Routes.Length == engine.Buses.Count
+            // >=: lo guardado hasta la 1.0.1 tiene un 4º botón (B1), que se ignora
+            bool initial = memory != null && memory.Routes.Length >= engine.Buses.Count
                 ? memory.Routes[i] && !IsSystemSounds
                 : useDefaults && i < defaultRoutes.Count && defaultRoutes[i];
             Routes.Add(new RouteViewModel(engine.Buses[i].Name, i, initial: false, OnRouteChanged));
@@ -65,6 +67,26 @@ public sealed class AppStripViewModel : StripViewModelBase, IDisposable
 
         _initialized = true;
         Remember();
+        if (!IsSystemSounds) LoadIconAsync();
+    }
+
+    private ImageSource? _icon;
+    /// <summary>Icono de la app; null mientras se carga o si no tiene (se muestra un altavoz).</summary>
+    public ImageSource? Icon { get => _icon; private set => SetProperty(ref _icon, value); }
+
+    private Brush _iconBrush = IconColor.DefaultBrush;
+    /// <summary>Fondo de la tecla (app minimizada): color del icono o del tema, según lo elegido en Temas.</summary>
+    public Brush KeyBrush => Theming.ThemeManager.KeyBrush(_iconBrush);
+    public void RefreshTheme() => OnPropertyChanged(nameof(KeyBrush));
+
+    private async void LoadIconAsync()
+    {
+        (Icon, _iconBrush) = await Task.Run(() =>
+        {
+            var icon = ProcessInfo.LoadIcon(Pid);
+            return ((ImageSource?)icon, IconColor.BrushFor(icon));
+        });
+        RefreshTheme();
     }
 
     /// <summary>Clave estable de la app (nombre del ejecutable) para recordar su configuración.</summary>
@@ -84,9 +106,8 @@ public sealed class AppStripViewModel : StripViewModelBase, IDisposable
 
     public uint Pid { get; }
     public bool IsSystemSounds { get; }
-    public override bool ShowSolo => false;
 
-    /// <summary>false = fila minimizada (sólo nombre y %).</summary>
+    /// <summary>false = minimizada (tecla de Stream Deck).</summary>
     public bool IsExpanded { get => _isExpanded; set => SetProperty(ref _isExpanded, value); }
 
     /// <summary>Dispositivo(s) de Windows en los que suena la app.</summary>

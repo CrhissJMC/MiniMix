@@ -4,7 +4,7 @@ using MiniMixer.Services;
 namespace MiniMixer.ViewModels;
 
 /// <summary>
-/// Bus de salida (A1..A3 o B1): dispositivo físico, volumen en %, mute, medidor,
+/// Bus de salida (A1..A3): dispositivo físico, volumen en %, mute, medidor,
 /// EQ / filtros / paneo / brillo y nivel máximo configurable (tope interno del 100 %).
 /// </summary>
 public sealed class BusViewModel : StripViewModelBase
@@ -16,14 +16,12 @@ public sealed class BusViewModel : StripViewModelBase
     private double _panX, _padY;
 
     /// <param name="maxDb">Nivel que corresponde al 100 % del fader (se puede cambiar en Configuración).</param>
-    /// <param name="hint">Texto de ayuda bajo la fila.</param>
     public BusViewModel(OutputBus bus, string title, IReadOnlyList<DeviceOption> devices,
-                        string? defaultDeviceId, double maxDb, string hint)
+                        string? defaultDeviceId, double maxDb)
     {
         _bus = bus;
         _maxDb = maxDb;
         Title = title;
-        Hint = hint;
         Devices = devices;
         Gain = AppSettings.Current.BusGain.TryGetValue(bus.Name, out var savedGain) ? savedGain : 100;
 
@@ -37,10 +35,7 @@ public sealed class BusViewModel : StripViewModelBase
     private readonly bool _loaded;
 
     public string BusName => _bus.Name;
-    public string Hint { get; }
-    public bool HasHint => !string.IsNullOrEmpty(Hint);
     public IReadOnlyList<DeviceOption> Devices { get; }
-    public override bool ShowSolo => false;
     public string DeviceLabel => SelectedDevice?.DeviceId == null ? "sin dispositivo" : SelectedDevice.Label;
 
     // ---- Nivel máximo (Configuración) ----
@@ -77,7 +72,7 @@ public sealed class BusViewModel : StripViewModelBase
 
     public string MaxLevelText => $"{_maxDb:+0.0;-0.0;0.0} dB";
 
-    // ---- EQ / filtros / pad (igual que las entradas) ----
+    // ---- EQ / filtros / pad ----
     public double EqLow { get => _eqLow; set { if (SetProperty(ref _eqLow, value)) _bus.Eq.LowDb = (float)value; } }
     public double EqMid { get => _eqMid; set { if (SetProperty(ref _eqMid, value)) _bus.Eq.MidDb = (float)value; } }
     public double EqHigh { get => _eqHigh; set { if (SetProperty(ref _eqHigh, value)) _bus.Eq.HighDb = (float)value; } }

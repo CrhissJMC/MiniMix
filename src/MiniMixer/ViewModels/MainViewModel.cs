@@ -23,7 +23,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private readonly DispatcherTimer _sessionTimer;
     private readonly Dispatcher _dispatcher = Dispatcher.CurrentDispatcher;
     private bool _appsCompact;
-    private bool _virtualInputsVisible = true;
 
     public MainViewModel()
     {
@@ -35,39 +34,22 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         MixSalidas.MasterChanged += ApplyMasterToApps;
 
         // 2) Salidas físicas A1..A3. El 100 % del fader entrega el nivel máximo de Configuración
-        //    (por defecto -20 dB). A1 = salida predeterminada de Windows, salvo que sea virtual.
+        //    (por defecto 0 dB). A1 = salida predeterminada de Windows, salvo que sea virtual.
         var settings = AppSettings.Current;
         string? physicalDefault = DeviceCatalog.PickPhysicalDefault(outputs);
         for (int i = 0; i < 3; i++)
         {
             string name = Engine.Buses[i].Name;
             PhysicalOutputs.Add(new BusViewModel(Engine.Buses[i], name, outputs,
-                i == 0 ? physicalDefault : null, maxDb: settings.GetBusMaxDb(name, -20), hint: ""));
+                i == 0 ? physicalDefault : null, maxDb: settings.GetBusMaxDb(name, 0)));
         }
 
-        // 3) B1 → micrófono virtual "MinMix-B1": se envía a "CABLE Input" (VB-Cable) y las demás apps
-        //    graban del otro extremo, "CABLE Output", renombrado en Windows a "MinMix-B1".
-        string? cableId = DeviceCatalog.FindVirtualCableId(outputs);
-        VirtualMic = new BusViewModel(Engine.Buses[AudioEngine.MicBus], "B1 · MinMix-B1", outputs,
-            cableId, maxDb: settings.GetBusMaxDb("B1", 0),
-            hint: cableId != null
-                ? "En Discord/Meet elige «MinMix-B1» como micrófono (es «CABLE Output» renombrado)."
-                : "Necesita VB-Cable (gratis): instálalo, elige aquí «CABLE Input» y en Discord/Meet usa «MinMix-B1».");
-
-        _virtualInputsVisible = settings.VirtualInputsVisible;
         _outputEqVisible = settings.OutputEqVisible;
         _appsCompact = settings.AppsCompact;
 
-        // 4) Micrófono (entrada de hardware por defecto) → B1
-        Mic = new ChannelStripViewModel(Engine, "Micrófono", isMic: true,
-            DeviceCatalog.Inputs(includeLoopback: false), DeviceCatalog.DefaultId(DataFlow.Capture));
+        Theming.ThemeManager.Changed += OnThemeChanged;
 
-        // 5) Entradas virtuales: cualquier entrada o loopback de salida
-        var virtualSources = DeviceCatalog.Inputs(includeLoopback: true);
-        for (int i = 1; i <= 3; i++)
-            VirtualInputs.Add(new ChannelStripViewModel(Engine, $"Virtual {i}", isMic: false, virtualSources, null));
-
-        // 6) Timers: medidores a ~30 fps, sesiones de apps cada 1 s
+        // 3) Timers: medidores a ~30 fps, sesiones de apps cada 1 s
         _meterTimer = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(33) };
         _meterTimer.Tick += (_, _) => UpdateMeters();
         _meterTimer.Start();
@@ -76,14 +58,13 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _sessionTimer.Tick += (_, _) => RefreshApps();
         _sessionTimer.Start();
         RefreshApps();
+
+        Remote = new RemoteViewModel(this);
     }
 
-    public AudioEngine Engine { get; } = new("A1", "A2", "A3", "B1");
+    public AudioEngine Engine { get; } = new("A1", "A2", "A3");
     public MixSalidasViewModel MixSalidas { get; }
     public ObservableCollection<BusViewModel> PhysicalOutputs { get; } = new();
-    public BusViewModel VirtualMic { get; }
-    public ChannelStripViewModel Mic { get; }
-    public ObservableCollection<ChannelStripViewModel> VirtualInputs { get; } = new();
     public ObservableCollection<AppStripViewModel> Apps { get; } = new();
 
     public bool HasNoApps => Apps.Count == 0;
@@ -101,19 +82,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    public bool VirtualInputsVisible
-    {
-        get => _virtualInputsVisible;
-        set
-        {
-            if (!SetProperty(ref _virtualInputsVisible, value)) return;
-            AppSettings.Current.VirtualInputsVisible = value;
-            AppSettings.Current.Save();
-        }
-    }
-
     private bool _outputEqVisible = true;
-    /// <summary>Sección "Procesado de salidas A1–A3" desplegada / minimizada.</summary>
+    /// <summary>Sección "HARDWARE OUT · A1 A2 A3" desplegada / minimizada.</summary>
     public bool OutputEqVisible
     {
         get => _outputEqVisible;
@@ -125,10 +95,15 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    // ===================== Configuración =====================
+    private void OnThemeChanged()
+    {
+        foreach (var a in Apps) a.RefreshTheme();
+    }
 
-    /// <summary>Todas las salidas (A1, A2, A3, B1) para la pestaña Configuración.</summary>
-    public IReadOnlyList<BusViewModel> AllBuses => PhysicalOutputs.Append(VirtualMic).ToList();
+    public ThemeViewModel Theme { get; } = new();
+    public RemoteViewModel Remote { get; }
+
+    // ===================== Configuración =====================
 
     public double MaxAllowedDb => AppSettings.MaxAllowedDb;
     public double MinAllowedDb => AppSettings.MinAllowedDb;
@@ -177,10 +152,26 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Activa/pausa el refresco de medidores (la ventana oculta no los necesita).</summary>
-    public void SetMetersActive(bool active)
+    private bool _windowVisible = true, _remoteActive;
+
+    /// <summary>Los medidores sólo se refrescan si alguien los ve: la ventana o un celular conectado.</summary>
+    public void SetMetersActive(bool windowVisible)
     {
-        if (active) _meterTimer.Start();
+        _windowVisible = windowVisible;
+        UpdateMeterTimer();
+    }
+
+    public void SetRemoteActive(bool active)
+    {
+        _remoteActive = active;
+        UpdateMeterTimer();
+    }
+
+    private void UpdateMeterTimer()
+    {
+        bool needed = _windowVisible || _remoteActive;
+        if (needed == _meterTimer.IsEnabled) return;
+        if (needed) _meterTimer.Start();
         else _meterTimer.Stop();
     }
 
@@ -191,12 +182,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     private void UpdateMeters()
     {
-        Mic.UpdateMeters();
-        foreach (var v in VirtualInputs) v.UpdateMeters();
         foreach (var a in Apps) a.UpdateMeters();
         MixSalidas.UpdateMeters();
         foreach (var b in PhysicalOutputs) b.UpdateMeters();
-        VirtualMic.UpdateMeters();
     }
 
     private void RefreshApps()
@@ -237,6 +225,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public void Dispose()
     {
+        Remote.Dispose();
+        Theming.ThemeManager.Changed -= OnThemeChanged;
         _meterTimer.Stop();
         _sessionTimer.Stop();
         foreach (var a in Apps) a.Dispose();

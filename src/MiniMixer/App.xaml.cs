@@ -58,6 +58,7 @@ public partial class App : Application
 
         _isPrimary = true;
         base.OnStartup(e);
+        Theming.ThemeManager.Apply(AppSettings.Current.Theme); // antes de crear la ventana
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
         StartupLog.Write($"Inicio v{typeof(App).Assembly.GetName().Version} ({(fromWindowsStartup ? "arranque de Windows" : "abierta por el usuario")})");
 
@@ -125,7 +126,6 @@ public partial class App : Application
 
         var saved = AppSettings.Current.Devices.Values
             .Where(v => v != AppSettings.NoneKey)
-            .Select(v => v.StartsWith("loop|", StringComparison.Ordinal) ? v[5..] : v)
             .Distinct().ToList();
         var wait = System.Diagnostics.Stopwatch.StartNew();
         while (saved.Count > 0 && wait.Elapsed < TimeSpan.FromSeconds(20))
